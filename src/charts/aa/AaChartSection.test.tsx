@@ -471,7 +471,8 @@ describe("AaChartSection", () => {
     expect(selected).toContain("minimax-m4");
     expect(selected).not.toContain("mimo-v2-5-0424");
     expect(selected).not.toContain("mimo-v2-5-pro");
-    expect(selected).not.toContain("mimo-v2-6-pro");
+    // MiMo's newest release is its lab's best model, so it is shown.
+    expect(selected).toContain("mimo-v2-6-pro");
     expect(AA_DEFAULT_AUTO_RELEASE_FAMILY_POLICIES).toEqual(expect.arrayContaining([
       { seedSlug: "gpt-6-luna", hiddenSlugs: [] },
       { seedSlug: "gpt-6-2-sol", hiddenSlugs: [] },
@@ -529,7 +530,7 @@ describe("AaChartSection", () => {
     dispose();
   });
 
-  it("keeps newly discovered models off the defaults unless they qualify for a frontier", () => {
+  it("keeps newly discovered models off the defaults unless they lead their lab or qualify for a frontier", () => {
     const astra = {
       ...AA_RECORD_UNPLOTTABLE,
       slug: "gpt-6-astra",
@@ -568,6 +569,13 @@ describe("AaChartSection", () => {
       shortName: "Gemini New Model",
       intelligenceIndex: 54,
     };
+    const anthropicRunnerUp = {
+      ...astraLow,
+      slug: "claude-runner-up",
+      name: "Claude Runner Up",
+      shortName: "Claude Runner Up",
+      intelligenceIndex: 50,
+    };
     const unrelated = {
       ...astraLow,
       slug: "unrelated-model",
@@ -579,7 +587,7 @@ describe("AaChartSection", () => {
     const states: Parameters<NonNullable<Parameters<typeof AaChartSection>[0]["onStateChange"]>>[0][] = [];
     const { dispose } = mount(() => (
       <AaChartSection
-        records={() => [astra, astraLow, astraHigh, anthropic, gemini, unrelated]}
+        records={() => [astra, astraLow, astraHigh, anthropic, anthropicRunnerUp, gemini, unrelated]}
         onStateChange={(state) => states.push(state)}
       />
     ));
@@ -588,8 +596,11 @@ describe("AaChartSection", () => {
     expect(selected).toContain("gpt-6-astra");
     expect(selected).toContain("gpt-6-astra-low");
     expect(selected).toContain("gpt-6-astra-high");
-    expect(selected).not.toContain("claude-new-model");
+    // Anthropic's best current model is shown; its weaker sibling is not.
+    expect(selected).toContain("claude-new-model");
+    expect(selected).not.toContain("claude-runner-up");
     expect(selected).toContain("gemini-new-model");
+    // A lab whose best model scores under half the leader's stays opt-in.
     expect(selected).not.toContain("unrelated-model");
     dispose();
   });
@@ -658,13 +669,14 @@ describe("AaChartSection", () => {
     dispose();
   });
 
-  it("keeps Qwen, Kimi, and non-Flash GLM rows selector-only", () => {
+  it("keeps uncompetitive Qwen, Kimi, and non-Flash GLM rows selector-only", () => {
+    // Below half the leader's score, so no lab-leader exception applies.
     const release = (slug: string, name: string) => ({
       ...AA_RECORD_PLOTTABLE_CHEAPEST,
       slug,
       name,
       shortName: name,
-      intelligenceIndex: slug === "glm-5-3-flash" ? 90 : 50,
+      intelligenceIndex: slug === "glm-5-3-flash" ? 90 : 40,
     });
     const records = [
       release("qwen3-7-max", "Qwen3.7 Max"),

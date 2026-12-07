@@ -12,13 +12,13 @@ export interface ModelDisplayMetadata {
   brand?: ModelBrand;
 }
 
-const EFFORT_NAMES = ["low", "medium", "high", "xhigh", "max"] as const;
+const EFFORT_NAMES = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 const EFFORT_ORDER = [...EFFORT_NAMES] as const;
 type ModelEffort = (typeof EFFORT_NAMES)[number];
 
 // Source feeds use all of these forms, including AA's verbose reasoning
 // spellings and Cursor's concise bare suffix.
-const EFFORT_PATTERN = /^(.*?)(?:\s*\(\s*(?:(?:adaptive\s+)?reasoning\s*,\s*)?(extra\s+high|xhigh|low|medium|high|max)(?:\s+effort)?(?:\s*,[^)]*)*\s*\)|\s+(extra\s+high|xhigh|low|medium|high|max)(?:\s+effort)?)\s*$/i;
+const EFFORT_PATTERN = /^(.*?)(?:\s*\(\s*(?:(?:adaptive\s+)?reasoning\s*,\s*)?(extra\s+high|xhigh|none|minimal|low|medium|high|max)(?:\s+effort)?(?:\s*,[^)]*)*\s*\)|\s+(extra\s+high|xhigh|none|minimal|low|medium|high|max)(?:\s+effort)?)\s*$/i;
 const NON_REASONING_PATTERN = /\bnon[\s-]*reasoning\b/i;
 
 /** Source feeds may publish a non-reasoning base beside reasoning variants. */
@@ -85,14 +85,14 @@ function splitModelName(label: string): { base: string; effort?: ModelEffort } {
 }
 
 function effortFromId(id: string | undefined): ModelEffort | undefined {
-  const raw = id?.match(/(?:^|-)(extra-high|xhigh|low|medium|high|max)$/i)?.[1];
+  const raw = id?.match(/(?:^|-)(extra-high|xhigh|none|minimal|low|medium|high|max)$/i)?.[1];
   if (!raw) return undefined;
   const effort = raw.toLocaleLowerCase().replace("extra-high", "xhigh") as ModelEffort;
   return EFFORT_NAMES.includes(effort) ? effort : undefined;
 }
 
 function versionFromModelId(id: string | undefined): readonly number[] | null {
-  const base = id?.split("/").pop()?.replace(/-(?:extra-high|xhigh|low|medium|high|max)$/i, "")
+  const base = id?.split("/").pop()?.replace(/-(?:extra-high|xhigh|none|minimal|low|medium|high|max)$/i, "")
     .replace(/-non-reasoning$/i, "");
   if (!base) return null;
   const version: number[] = [];
@@ -170,7 +170,7 @@ export function modelVersionIdentity(label: string, id?: string): ModelVersionId
   if (!familyKey) {
     // A bare numeric label is not enough evidence to infer a family. The id is
     // only a fallback for source rows whose display label omitted its version.
-    const idBase = id?.split("/").pop()?.replace(/-(?:low|medium|high|xhigh|max)$/i, "");
+    const idBase = id?.split("/").pop()?.replace(/-(?:extra-high|xhigh|none|minimal|low|medium|high|max)$/i, "");
     if (!idBase) return null;
     return modelVersionIdentity(idBase.replace(/-/g, " "), undefined);
   }

@@ -288,6 +288,7 @@ function toCursorRecords(records: CursorEvalRecord[]): DerivedCursorChartRecord[
     outputTokens: r.outputTokens,
     publishedCostUsd: r.publishedCostUsd,
     tokensPerTask: r.tokensPerTask,
+    ...(r.rates ? { rates: r.rates } : {}),
   }));
 }
 

@@ -27,11 +27,14 @@ describe("2026-10-29 CursorBench coverage regression", () => {
     expect(exempt).toBe(24);
   });
 
-  it("shows whole current families unless one other family beats them at every effort", () => {
+  it("shows whole current families unless another family beats them and they do not lead their lab", () => {
     const selected = new Set(cursorDefaultVisibleIds(records));
     const families = [...new Set(records.filter((r) => selected.has(r.modelId))
       .map((r) => modelDisplayMetadata(r.modelName, r.modelId).groupKey))];
-    expect(families.sort()).toEqual(["gpt-5-6-luna", "haiku-5-5", "opus-5-5", "sonnet-5-5"]);
+    expect(families.sort()).toEqual([
+      "deepseek-v4-1-flash-1017", "gemini-4-argon", "glm-5-3", "gpt-5-6-luna", "gpt-5-6-sol",
+      "grok-4-7", "haiku-5-5", "muse-wonder", "opus-5-5", "sonnet-5-5",
+    ]);
     // Every effort of a shown family is shown.
     for (const record of records) {
       const family = modelDisplayMetadata(record.modelName, record.modelId).groupKey;

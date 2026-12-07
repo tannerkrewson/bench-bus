@@ -10,7 +10,7 @@ import type {
 } from "../types";
 import { inferModelBrand } from "../brand";
 import { latestModelVersionIds, modelDisplayMetadata } from "../modelMetadata";
-import { clearlySurpassedGroups } from "../plotData";
+import { clearlySurpassedGroups, labLeaderPoints } from "../plotData";
 import { cursorTokenRateExemption } from "../../collectors/cursor/policy";
 import {
   blendCursorNonOutputPrice,
@@ -33,8 +33,9 @@ export const CACHE_HIT_RATE_CONTROL_ID = "cacheHitRate";
  * hand-kept list. The newest release of each family with verified pricing (a
  * rate card or a documented exemption) is a candidate, shown with all of its
  * efforts. A family is hidden only when one other family beats every one of
- * its efforts on both score and cost. Explicit URL/selector choices still
- * override this default.
+ * its efforts on both score and cost, unless it is its lab's best current
+ * model (see labLeaderPoints). Explicit URL/selector choices still override
+ * this default.
  */
 export function cursorDefaultVisibleIds(
   records: readonly DerivedCursorChartRecord[],
@@ -48,7 +49,7 @@ export function cursorDefaultVisibleIds(
   // Unverified discoveries stay selector-only until a rate card or exemption exists.
   const priced = records.filter((record) =>
     pointIds.has(record.modelId) &&
-    (cursorTokenRateExemption(record.modelId) !== null || cursorTokenRateProfile(record) !== null),
+    (cursorTokenRateExemption(record) !== null || cursorTokenRateProfile(record) !== null),
   );
   const latestIds = new Set(latestModelVersionIds(
     priced.map((record) => ({
@@ -59,8 +60,9 @@ export function cursorDefaultVisibleIds(
   const familyOf = (point: PlottablePoint) => point.effortGroup ?? point.id;
   const candidates = availablePoints.filter((point) => latestIds.has(point.id));
   const surpassedFamilies = clearlySurpassedGroups(candidates, familyOf);
+  const labLeaderFamilies = new Set(labLeaderPoints(candidates).map(familyOf));
   const visibleIds = new Set(candidates
-    .filter((point) => !surpassedFamilies.has(familyOf(point)))
+    .filter((point) => !surpassedFamilies.has(familyOf(point)) || labLeaderFamilies.has(familyOf(point)))
     .map((point) => point.id));
   return priced.filter((record) => visibleIds.has(record.modelId)).map((record) => record.modelId);
 }
@@ -70,7 +72,7 @@ const SURCHARGE_CONTROL = {
   id: SURCHARGE_CONTROL_ID,
   label: `Include Cursor Token Rate ($${CURSOR_THIRD_PARTY_SURCHARGE_PER_1M_TOKENS}/M tok)`,
   default: true,
-  description: "Estimate Cursor's Teams/Enterprise fee for eligible third-party models. Cursor models and explicitly excluded releases (including Haiku 5.5) are exempt.",
+  description: "Estimate Cursor's Teams/Enterprise fee for eligible third-party models. Cursor's own models and third-party models with a cache-read price below $0.10/M are exempt.",
 } as const;
 
 const CACHE_HIT_RATE_CONTROL = {
@@ -96,7 +98,7 @@ function cacheHitRateFromControls(controls: Readonly<PricingControlState>): numb
 
 export function surchargeApplies(record: DerivedCursorChartRecord, controls: Readonly<PricingControlState>): boolean {
   if (!Boolean(controls[SURCHARGE_CONTROL_ID] ?? SURCHARGE_CONTROL.default)) return false;
-  if (!record.isThirdParty || cursorTokenRateExemption(record.modelId) !== null) return false;
+  if (!record.isThirdParty || cursorTokenRateExemption(record) !== null) return false;
   return estimateCursorTokenRate(record, cacheHitRateFromControls(controls)) !== null;
 }
 
@@ -107,7 +109,7 @@ export function effectiveCursorCostUsd(
 ): number | null {
   const base = record.publishedCostUsd;
   if (base === undefined || !Number.isFinite(base) || base <= 0) return null;
-  if (includeSurcharge && record.isThirdParty && cursorTokenRateExemption(record.modelId) === null) {
+  if (includeSurcharge && record.isThirdParty && cursorTokenRateExemption(record) === null) {
     const estimate = estimateCursorTokenRate(record, cacheHitRatePercent ?? CACHE_HIT_RATE_CONTROL.default);
     return estimate?.adjustedCostUsd ?? null;
   }
@@ -178,7 +180,7 @@ export const cursorBenchAdapter: BenchmarkChartAdapter<DerivedCursorChartRecord>
 
 export function surchargeTooltipLine(record: DerivedCursorChartRecord, controls: Readonly<PricingControlState>): TooltipLine | null {
   if (!Boolean(controls[SURCHARGE_CONTROL_ID] ?? SURCHARGE_CONTROL.default) ||
-      !record.isThirdParty || cursorTokenRateExemption(record.modelId) !== null) return null;
+      !record.isThirdParty || cursorTokenRateExemption(record) !== null) return null;
   const estimate = estimateCursorTokenRate(record, cacheHitRateFromControls(controls));
   if (estimate === null) {
     return { label: "Cursor Token Rate", value: "Estimate unavailable; omitted while fee is enabled (output cost may exceed published cost, or completion tokens/rates are missing or invalid)" };
@@ -191,12 +193,15 @@ export function surchargeTooltipLine(record: DerivedCursorChartRecord, controls:
 
 export function cursorEstimateTooltipLines(record: DerivedCursorChartRecord, controls: Readonly<PricingControlState>): readonly TooltipLine[] {
   if (!Boolean(controls[SURCHARGE_CONTROL_ID] ?? SURCHARGE_CONTROL.default)) return [];
-  const exemption = cursorTokenRateExemption(record.modelId);
+  const exemption = cursorTokenRateExemption(record);
   if (!record.isThirdParty || exemption === "cursor-model") {
     return [{ label: "Cursor Token Rate", value: "Exempt (Cursor Models are first-party)" }];
   }
   if (exemption === "excluded-model") {
     return [{ label: "Cursor Token Rate", value: "Exempt (explicitly excluded by Cursor's published Token Rate policy)" }];
+  }
+  if (exemption === "low-cache-read") {
+    return [{ label: "Cursor Token Rate", value: "Exempt (cache-read price below $0.10/M on every tier)" }];
   }
   const cacheHitRatePercent = cacheHitRateFromControls(controls);
   const profile = cursorTokenRateProfile(record);

@@ -12,6 +12,13 @@ import {
 } from "./modelMetadata";
 
 describe("modelDisplayMetadata", () => {
+  it("keeps Cursor's none and minimal efforts in their model family", () => {
+    expect(modelDisplayMetadata("GPT-6.1 Terra None", "gpt-6-1-terra-none")).toEqual({
+      label: "GPT-6.1 Terra none", groupKey: "gpt-6-1-terra", effort: "none",
+    });
+    expect(modelDisplayMetadata("Muse Spark 1.3 Minimal", "muse-spark-1-3-minimal").groupKey).toBe("muse-spark-1-3");
+  });
+
   it("canonicalizes concise labels and reasoning efforts across AA and Cursor spellings", () => {
     expect(modelDisplayMetadata("Claude Opus 5 (Adaptive Reasoning, High Effort)")).toMatchObject({
       label: "Opus 5 high",

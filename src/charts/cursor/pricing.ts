@@ -37,14 +37,11 @@ function profile(
   };
 }
 
-// Standard rate cards from cursor.com/docs/models-and-pricing. The 2026-10-29
-// verification covers the original entries; Fable 5.2 and the Gemini 4 Neon,
-// Carbon, and Hydrogen entries were checked against the docs table on
-// 2026-11-21. Long-context/fast/regional surcharges cannot be inferred from
-// aggregate evals.
-// Unpriced third-party releases are not plotted in the default view, so every
-// newly published model needs its rate card here before it can appear.
-const PROFILE_BY_MODEL_ID: Readonly<Record<string, CursorTokenRateProfile>> = {
+// Legacy rate cards for snapshots collected before the collector read rates
+// from Cursor's docs (see src/collectors/cursor/pricingDocs.ts). Records that
+// carry collected `rates` never use this table, so new releases need no entry.
+// Long-context/fast/regional surcharges cannot be inferred from aggregate evals.
+const LEGACY_PROFILE_BY_MODEL_ID: Readonly<Record<string, CursorTokenRateProfile>> = {
   "gpt-5-6-luna": profile(0.2, 0.02, 0.25, 1.2),
   "gpt-5-6-sol": profile(4, 0.4, 5, 20),
   "gpt-5-6-terra": profile(2, 0.2, 2.5, 12),
@@ -61,8 +58,7 @@ const PROFILE_BY_MODEL_ID: Readonly<Record<string, CursorTokenRateProfile>> = {
   "gemini-3-7-flash": profile(0.75, 0.075, undefined, 3.5),
   "gemini-3-8-flash": profile(0.75, 0.075, undefined, 3.75),
   "gemini-4-argon": profile(2, 0.1, undefined, 10),
-  // Introductory rates through 2026-11-30. From 2026-12-01 the docs list
-  // $4 input / $0.20 cache read / $20 output; update this entry then.
+  // Introductory rates through 2026-11-30; later snapshots collect $4/$0.20/$20.
   "gemini-4-carbon": profile(2, 0.1, undefined, 10),
   "gemini-4-hydrogen": profile(1.5, 0.075, undefined, 7.5),
   "gemini-4-neon": profile(3, 0.15, undefined, 15),
@@ -74,9 +70,12 @@ const PROFILE_BY_MODEL_ID: Readonly<Record<string, CursorTokenRateProfile>> = {
 };
 
 export function cursorTokenRateProfile(
-  record: Pick<DerivedCursorChartRecord, "modelId">,
+  record: Pick<DerivedCursorChartRecord, "modelId"> & Partial<Pick<DerivedCursorChartRecord, "rates">>,
 ): CursorTokenRateProfile | null {
-  return PROFILE_BY_MODEL_ID[cursorModelReleaseId(record.modelId)] ?? null;
+  if (record.rates) {
+    return profile(record.rates.input, record.rates.cacheRead, record.rates.cacheWrite, record.rates.output);
+  }
+  return LEGACY_PROFILE_BY_MODEL_ID[cursorModelReleaseId(record.modelId)] ?? null;
 }
 
 /** Valid positive non-output rates published for a model. */
@@ -161,7 +160,7 @@ export function estimateCursorTokenRate(
   record: DerivedCursorChartRecord,
   cacheHitRatePercent: number,
 ): CursorTokenRateEstimate | null {
-  if (!record.isThirdParty || cursorTokenRateExemption(record.modelId) !== null) return null;
+  if (!record.isThirdParty || cursorTokenRateExemption(record) !== null) return null;
   const rateProfile = cursorTokenRateProfile(record);
   const completionTokens = cursorCompletionTokens(record);
   const publishedCost = record.publishedCostUsd;

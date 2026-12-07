@@ -5,7 +5,8 @@ import {
   type CursorSnapshotPayload,
 } from "../../schemas";
 import type { RawCursorEvalRow } from "./types";
-import { isCursorFirstPartyModel } from "./policy";
+import { cursorModelReleaseId, isCursorFirstPartyModel } from "./policy";
+import { cursorRatesForRelease, type CursorPricingDocs } from "./pricingDocs";
 
 /**
  * Normalization: raw scraped rows -> validated canonical Cursor eval records
@@ -93,15 +94,26 @@ export function toCanonicalRecords(rows: RawCursorEvalRow[]): CursorEvalRecord[]
   return validateCursorEvalCollection(rows.map(toCanonicalRecord));
 }
 
+/** Attach published rates to third-party rows the pricing docs list. */
+export function attachCursorRates(records: CursorEvalRecord[], docs: CursorPricingDocs): CursorEvalRecord[] {
+  return records.map((record) => {
+    if (!record.isThirdParty) return record;
+    const rates = cursorRatesForRelease(docs, cursorModelReleaseId(record.modelId));
+    return rates ? { ...record, rates } : record;
+  });
+}
+
 /** Build the validated collector output payload (observedAt + source + records). */
 export function buildSnapshotPayload(
   rows: RawCursorEvalRow[],
   observedAt: string,
+  pricingDocs?: CursorPricingDocs,
 ): CursorSnapshotPayload {
+  const records = toCanonicalRecords(rows);
   const payload = {
     observedAt,
     source: { source: "cursor" as const, pageUrl: "https://cursor.com/evals" as const },
-    records: toCanonicalRecords(rows),
+    records: pricingDocs ? attachCursorRates(records, pricingDocs) : records,
   };
   const result = cursorSnapshotPayloadSchema.safeParse(payload);
   if (!result.success) {

@@ -47,7 +47,8 @@ import {
  * - Cursor record tuple (mirrors DerivedCursorChartRecord):
  *     `[modelId, modelName, provider, isThirdParty (0|1), score,
  *       inputTokens|null, outputTokens|null, publishedCostUsd|null,
- *       tokensPerTask|null]`
+ *       tokensPerTask|null, rates?]` where the optional `rates` is
+ *       `[input, cacheRead, cacheWrite|null, output, tokenRateExempt (0|1)]`
  *
  * The decoder is browser-safe (no Node built-ins) and validates every decoded
  * record against the shared zod contracts, so an encoding drift fails loudly
@@ -113,6 +114,8 @@ type CompactCursorRecord = [
   number | null, // outputTokens
   number | null, // publishedCostUsd
   number | null, // tokensPerTask
+  // rates [input, cacheRead, cacheWrite, output, tokenRateExempt]; omitted when not collected
+  ...([] | [[number, number, number | null, number, 0 | 1]]),
 ];
 
 export function encodeAaDataset(
@@ -172,8 +175,8 @@ export function encodeCursorDataset(
       dataset.freshness.openrouterObservedAt ?? null,
       dataset.freshness.cursorObservedAt ?? null,
     ],
-    m: dataset.records.map(
-      (r): CompactCursorRecord => [
+    m: dataset.records.map((r): CompactCursorRecord => {
+      const base: CompactCursorRecord = [
         r.modelId,
         r.modelName,
         r.provider,
@@ -183,8 +186,11 @@ export function encodeCursorDataset(
         r.outputTokens ?? null,
         r.publishedCostUsd ?? null,
         r.tokensPerTask ?? null,
-      ],
-    ),
+      ];
+      return r.rates
+        ? [...base, [r.rates.input, r.rates.cacheRead, r.rates.cacheWrite ?? null, r.rates.output, r.rates.tokenRateExempt ? 1 : 0]] as CompactCursorRecord
+        : base;
+    }),
   };
 }
 
@@ -320,11 +326,14 @@ export function decodeBundle(raw: unknown): DecodedBundle {
     const { f, m } = dataset as { f: unknown; m: unknown };
     if (!Array.isArray(m)) throw new TypeError("Invalid cursor records array");
     const records = m.map((row) => {
-      if (!Array.isArray(row) || row.length !== 9) {
+      if (!Array.isArray(row) || (row.length !== 9 && row.length !== 10)) {
         throw new TypeError(`Invalid compact Cursor record: ${JSON.stringify(row)}`);
       }
-      const [modelId, modelName, provider, third, score, inputTokens, outputTokens, publishedCostUsd, tokensPerTask] =
+      const [modelId, modelName, provider, third, score, inputTokens, outputTokens, publishedCostUsd, tokensPerTask, rates] =
         row as CompactCursorRecord;
+      if (rates !== undefined && (!Array.isArray(rates) || rates.length !== 5)) {
+        throw new TypeError(`Invalid compact Cursor rates: ${JSON.stringify(row)}`);
+      }
       return derivedCursorChartRecordSchema.parse({
         modelId,
         modelName,
@@ -335,6 +344,17 @@ export function decodeBundle(raw: unknown): DecodedBundle {
         ...(outputTokens !== null ? { outputTokens } : {}),
         ...(publishedCostUsd !== null ? { publishedCostUsd } : {}),
         ...(tokensPerTask !== null ? { tokensPerTask } : {}),
+        ...(rates
+          ? {
+              rates: {
+                input: rates[0],
+                cacheRead: rates[1],
+                ...(rates[2] !== null ? { cacheWrite: rates[2] } : {}),
+                output: rates[3],
+                tokenRateExempt: rates[4] === 1,
+              },
+            }
+          : {}),
       });
     });
     return { freshness: decodeFreshness(asOf, f), records };

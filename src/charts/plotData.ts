@@ -273,3 +273,39 @@ export function clearlySurpassedGroups(
   }
   return surpassed;
 }
+
+/** A lab's best model is shown by default when it reaches this share of the top score. */
+export const LAB_LEADER_MIN_SHARE_OF_TOP = 0.5;
+
+/**
+ * Maker identity used for default-view coverage: the inferred brand when it is
+ * known, otherwise the label's first word without version digits (for example
+ * "Amazon Ergo" -> "amazon", "MiniMax-M4" -> "minimax").
+ */
+export function modelLab(point: Pick<PlottablePoint, "id" | "label" | "brand">): string {
+  if (point.brand && point.brand !== "other") return point.brand;
+  return point.label.toLowerCase().match(/[a-z]+/)?.[0] ?? point.id;
+}
+
+/**
+ * Each lab's highest-scoring point, kept when it scores at least
+ * `minShareOfTop` of the best score overall. Callers pass only current
+ * releases, so every competitive lab stays represented in the default view
+ * even when another lab's model beats it on both score and cost.
+ */
+export function labLeaderPoints(
+  points: readonly PlottablePoint[],
+  minShareOfTop = LAB_LEADER_MIN_SHARE_OF_TOP,
+): PlottablePoint[] {
+  const finite = points.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+  if (finite.length === 0) return [];
+  const top = Math.max(...finite.map((point) => point.y));
+  const threshold = top > 0 ? top * minShareOfTop : -Infinity;
+  const leaders = new Map<string, PlottablePoint>();
+  for (const point of finite) {
+    const lab = modelLab(point);
+    const current = leaders.get(lab);
+    if (!current || point.y > current.y || (point.y === current.y && point.x < current.x)) leaders.set(lab, point);
+  }
+  return [...leaders.values()].filter((point) => point.y >= threshold);
+}

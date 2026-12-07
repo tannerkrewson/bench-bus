@@ -87,7 +87,7 @@ const LABEL_FONT_WEIGHT = 400;
 // Conservative SSR/jsdom fallback for the rendered 13px label. Browser
 // layout uses the actual canvas metric when the real font is available.
 const LABEL_FONT_WIDTH = 7.6;
-const EFFORT_SUFFIX = /^(.*?)\s+(xhigh|extra\s+high|low|medium|high|max)$/i;
+const EFFORT_SUFFIX = /^(.*?)\s+(xhigh|extra\s+high|none|minimal|low|medium|high|max)$/i;
 
 export type LabelTextMeasurer = (text: string, fontSize: number) => number;
 
@@ -155,7 +155,7 @@ export function groupModelVariants(
 
   for (const member of members) {
     const parts = member.effort
-      ? { baseLabel: member.label.replace(/\s+(?:xhigh|extra\s+high|low|medium|high|max)$/i, "").trim(), effort: formatEffort(member.effort) }
+      ? { baseLabel: member.label.replace(/\s+(?:xhigh|extra\s+high|none|minimal|low|medium|high|max)$/i, "").trim(), effort: formatEffort(member.effort) }
       : modelVariantParts(member.label);
     if (!parts && !member.effortGroup) continue;
     // A family key is authoritative when supplied by an adapter, but only

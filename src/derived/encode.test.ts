@@ -66,6 +66,20 @@ describe("decodeBundle", () => {
     expect(first).toEqual(expected);
   });
 
+  it("round-trips collected Cursor rates and still decodes records without them", () => {
+    const base = CURSOR_FIXTURE_RECORDS[0]!;
+    const withRates = { ...base, modelId: "gpt-6-1-terra-high", rates: { input: 1, cacheRead: 0.05, cacheWrite: 1.25, output: 5, tokenRateExempt: true } };
+    const noCacheWrite = { ...base, modelId: "gemini-4-neon-high", rates: { input: 3, cacheRead: 0.15, output: 15, tokenRateExempt: false } };
+    const cursor = encodeCursorDataset({
+      freshness: { schemaVersion: SCHEMA_VERSIONS.derived, asOf: AT, cursorObservedAt: AT },
+      records: [base, withRates, noCacheWrite],
+    });
+    expect(cursor?.m[0]).toHaveLength(9);
+    expect(decodeBundle(bundle({ cursor })).cursor?.records).toEqual([base, withRates, noCacheWrite]);
+    const malformed = { ...cursor!, m: [[...(cursor!.m[0] as unknown[]), [1, 2]]] };
+    expect(() => decodeBundle(bundle({ cursor: malformed }))).toThrow(/rates/);
+  });
+
   it("round-trips explicit provider discount metadata for the AA chart", () => {
     const source = PLOTTABLE_AA_RECORDS[0]!;
     const discounted = {

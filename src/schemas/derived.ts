@@ -3,6 +3,7 @@ import { finiteNumber, isoUtcTimestamp, nonEmptyString } from "./primitives";
 import { SCHEMA_VERSIONS } from "./version";
 import { openRouterProviderSummarySchema } from "./openrouter";
 import { aaEvaluationScoresSchema } from "./aa";
+import { cursorModelRatesSchema } from "./cursor";
 
 
 /**
@@ -83,6 +84,8 @@ export const derivedCursorChartRecordSchema = z
      * processed tokens). Hidden non-output volume is estimated separately.
      */
     tokensPerTask: finiteNumber.optional(),
+    /** Collected Cursor rates; absent for snapshots taken before rates were collected. */
+    rates: cursorModelRatesSchema.optional(),
   })
   .strict();
 

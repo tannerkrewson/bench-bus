@@ -48,24 +48,30 @@ AA's index generation is retained in the snapshots and the derived bundle;
 the chart displays it when known. V4 scores and token workloads cannot fill
 missing V5 rows. The default selection includes curated releases and the
 score and cost frontier for the selected benchmark and pricing settings.
-The default also includes the frontier within the Gemini lineup. Once any
+The default also includes the frontier within the Gemini lineup, and each
+lab's best current model when it scores at least half the top score
+(`labLeaderPoints` in `src/charts/plotData.ts`), so a new maker's model
+appears without a curated entry. Once any
 effort level qualifies a model for the default view, the chart shows every
 plottable effort for that model. The picker and shared URLs select whole
 models as well.
 Historical aliases stay in the mapping for archived snapshots.
 
-Cursor's fee policy and standard rate cards were verified October 29, 2026.
-Third-party classification alone does not imply a fee: Haiku 5.5, GPT-5.6 Luna,
-Gemini 3.8 Flash, GLM 5.3 Flash and other explicitly listed releases are exempt,
-as are Cursor models (including Grok 4.7). The shared policy is
-`src/collectors/cursor/policy.ts`; release-specific rate cards are in
-`src/charts/cursor/pricing.ts`. Update both against
-[Cursor's published policy](https://cursor.com/docs/models-and-pricing#cursor-token-rate),
-not inferred family prefixes. Missing estimates are unavailable with the fee
-enabled, never plotted as fee-free. The current default view has eight curated
-families plus verified current value-frontier points (nine families at the
-default fee/cache settings); other published rows remain opt-in.
-A frozen 81-row fixture tests complete current pricing coverage.
+The Cursor collector also reads Cursor's pricing docs
+(`https://cursor.com/docs/models-and-pricing.md`, parsed in
+`src/collectors/cursor/pricingDocs.ts`) and stores each third-party row's
+standard rates and Token Rate exemption on the snapshot. Since December 2026
+the docs exempt models whose cache-read price is below $0.10/M on every tier;
+Cursor's own models are exempt too. New releases therefore need no code
+change. Collection fails, keeping the last snapshot, if the fee amount, the
+exemption wording or the rate list format changes. Snapshots from before
+December 2026 have no collected rates and use the legacy rate cards in
+`src/charts/cursor/pricing.ts` and the named exemption list in
+`src/collectors/cursor/policy.ts`. Missing estimates are unavailable with the
+fee enabled, never plotted as fee-free. The default view shows the newest
+release of each priced family unless another family beats it at every effort,
+and always shows each lab's best current family (same rule as the AA chart).
+A frozen 81-row fixture tests legacy pricing coverage.
 
 The AA chart's Benchmark picker offers the Intelligence Index and the AA
 evaluations in `src/schemas/aaEvaluations.ts`. Scores come from the same AA

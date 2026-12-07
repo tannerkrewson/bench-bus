@@ -58,7 +58,7 @@ describe("cursorBenchAdapter identity + defaults", () => {
 
   it("keeps a family's efforts together and hides a family another one beats at every effort", () => {
     const opus = (effort: string, score: number, cost: number) => ({
-      ...sol, modelId: `opus-5-5-${effort}`, modelName: `Opus 5.5 ${effort}`, score, publishedCostUsd: cost, tokensPerTask: 10_000,
+      ...sol, modelId: `opus-5-5-${effort}`, modelName: `Opus 5.5 ${effort}`, provider: "anthropic", score, publishedCostUsd: cost, tokensPerTask: 10_000,
     });
     const grok = (effort: string, score: number, cost: number) => ({
       ...sol, modelId: `grok-4-7-${effort}`, modelName: `Grok 4.7 ${effort}`, provider: "cursor", isThirdParty: false, score, publishedCostUsd: cost,
@@ -67,12 +67,22 @@ describe("cursorBenchAdapter identity + defaults", () => {
       // Opus max is beaten by Grok high, but Opus low is unbeaten, so all Opus efforts stay.
       opus("low", 50, 1), opus("max", 55, 9),
       grok("high", 60, 5), grok("max", 62, 8),
-      // Every Sol effort is beaten by a Grok effort, so the Sol family is hidden.
-      { ...sol, score: 58, publishedCostUsd: 6 },
+      // Every Sonnet effort is beaten by a Grok effort, and Opus is Anthropic's
+      // best model, so the Sonnet family is hidden.
+      { ...sol, modelId: "sonnet-5-5-high", modelName: "Sonnet 5.5 high", provider: "anthropic", score: 52, publishedCostUsd: 6, tokensPerTask: 10_000 },
     ];
     expect(cursorDefaultVisibleIds(records).sort()).toEqual([
       "grok-4-7-high", "grok-4-7-max", "opus-5-5-low", "opus-5-5-max",
     ]);
+  });
+
+  it("keeps each competitive lab's best family even when another lab beats it", () => {
+    const grok = { ...sol, modelId: "grok-4-7-high", modelName: "Grok 4.7 high", provider: "cursor", isThirdParty: false, score: 60, publishedCostUsd: 5 };
+    // Sol is beaten at every effort, but it is OpenAI's best current model.
+    const beatenSol = { ...sol, score: 58, publishedCostUsd: 6 };
+    // Under half the leader's score, so this lab stays opt-in.
+    const weak = { ...sol, modelId: "muse-spark-1-3-high", modelName: "Muse Spark 1.3 High", provider: "meta", score: 29, publishedCostUsd: 6 };
+    expect(cursorDefaultVisibleIds([grok, beatenSol, weak]).sort()).toEqual([beatenSol.modelId, grok.modelId]);
   });
 
   it("retains verified current value-frontier models outside the curated lineup", () => {

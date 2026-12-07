@@ -5,7 +5,7 @@ import ChartDetailModal from "../ChartDetailModal";
 import ChartTooltip from "../ChartTooltip";
 import ChartWatermark from "../../components/ChartWatermark";
 import ChartSources from "../../components/ChartSources";
-import { buildChartPlot, paretoFrontier } from "../plotData";
+import { buildChartPlot, labLeaderPoints, paretoFrontier } from "../plotData";
 import type {
   ChartViewState,
   PlottablePoint,
@@ -181,10 +181,15 @@ export default function AaChartSection(props: AaChartSectionProps) {
     const frontier = paretoFrontier(points);
     // Keep the best Gemini choices visible even when another vendor wins overall.
     const geminiFrontier = paretoFrontier(points.filter(({ id }) => id.startsWith("gemini-")));
+    // Every competitive lab keeps its best current release in view, so a new
+    // maker's model appears without a hand-curated entry.
+    const currentIds = new Set(latestModelVersionIds(points, points.map(({ id }) => id)));
+    const labLeaders = labLeaderPoints(points.filter(({ id }) => currentIds.has(id)));
     return expandEffortGroups([
       ...curatedDefaultIds(),
       ...frontier.map(({ id }) => id),
       ...geminiFrontier.map(({ id }) => id),
+      ...labLeaders.map(({ id }) => id),
     ]);
   });
   const [explicitIds, setExplicitIds] = createSignal<readonly string[]>(props.initialState?.selectedIds ?? []);

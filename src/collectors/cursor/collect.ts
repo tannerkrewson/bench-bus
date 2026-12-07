@@ -3,15 +3,17 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseCursorEvalsPage } from "./parse";
 import { buildSnapshotPayload } from "./normalize";
+import { CURSOR_PRICING_DOCS_URL, parseCursorPricingDocs } from "./pricingDocs";
 
 /**
- * CLI collector for the CursorBench table at https://cursor.com/evals.
+ * CLI collector for the CursorBench table at https://cursor.com/evals, with
+ * model rates and the Token Rate policy from Cursor's pricing docs.
  *
  * Fail-closed contract: any fetch, parse, or validation failure exits nonzero
  * with diagnostics and never writes output, so last-known-good data on the
  * data branch is never replaced by a partial or corrupt run.
  *
- * Run with: npx tsx src/collectors/cursor/collect.ts --out <file> [--observed-at <iso>] [--url <url>] [--fixture <file>]
+ * Run with: npx tsx src/collectors/cursor/collect.ts --out <file> [--observed-at <iso>] [--url <url>] [--fixture <file> --pricing-fixture <file>]
  */
 
 export const CURSOR_EVALS_URL = "https://cursor.com/evals";
@@ -21,6 +23,7 @@ const FETCH_ATTEMPTS = 3;
 export interface CollectOptions {
   url?: string;
   fixturePath?: string;
+  pricingFixturePath?: string;
   outPath?: string;
   observedAt?: string;
 }
@@ -34,6 +37,7 @@ function usage(): string {
     "  --observed-at <iso> Observation timestamp (ISO UTC); defaults to current time",
     "  --url <url>         Page URL (default: " + CURSOR_EVALS_URL + ")",
     "  --fixture <file>    Read HTML from a local fixture instead of fetching (offline/testing)",
+    "  --pricing-fixture <file>  Read the pricing docs Markdown from a local fixture",
     "  --help              Show this help",
   ].join("\n");
 }
@@ -55,6 +59,9 @@ function parseArgs(argv: readonly string[]): CollectOptions {
       case "--fixture":
         options.fixturePath = argv[++i];
         break;
+      case "--pricing-fixture":
+        options.pricingFixturePath = argv[++i];
+        break;
       case "--help":
         throw new HelpRequested();
       default:
@@ -70,7 +77,7 @@ export class HelpRequested extends Error {
   }
 }
 
-async function fetchWithRetries(url: string): Promise<string> {
+async function fetchWithRetries(url: string, accept = "text/html"): Promise<string> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
     try {
@@ -78,7 +85,7 @@ async function fetchWithRetries(url: string): Promise<string> {
         headers: {
           "User-Agent":
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 BenchBusCollector/1.0",
-          Accept: "text/html",
+          Accept: accept,
         },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         redirect: "follow",
@@ -139,7 +146,14 @@ export async function collectCursorEvals(options: CollectOptions): Promise<Colle
     : await fetchWithRetries(options.url ?? CURSOR_EVALS_URL);
 
   const { rows } = parseCursorEvalsPage(html);
-  const payload = buildSnapshotPayload(rows, observedAt);
+  // A fixture run without a pricing fixture stays offline and collects no rates.
+  const pricingMarkdown = options.pricingFixturePath
+    ? await fs.readFile(options.pricingFixturePath, "utf8")
+    : options.fixturePath
+      ? undefined
+      : await fetchWithRetries(CURSOR_PRICING_DOCS_URL, "text/markdown, text/plain");
+  const pricingDocs = pricingMarkdown === undefined ? undefined : parseCursorPricingDocs(pricingMarkdown);
+  const payload = buildSnapshotPayload(rows, observedAt, pricingDocs);
 
   // Deterministic serialization: records are schema-sorted, field order fixed, UTC timestamps.
   const payloadJson = JSON.stringify(payload, null, 2) + "\n";

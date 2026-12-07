@@ -26,6 +26,24 @@ import { finiteNumber, isoUtcTimestamp, nonEmptyString, optionalFiniteNumber } f
  *   cost (surcharge included or not) is derived at chart build time and must
  *   not be written back into these records.
  */
+/**
+ * Standard model rates (USD per million tokens) and Token Rate exemption,
+ * collected from Cursor's pricing docs alongside the evals table. Older
+ * snapshots predate this and fall back to the chart's legacy rate table.
+ */
+export const cursorModelRatesSchema = z
+  .object({
+    input: finiteNumber.refine((v) => v > 0, { message: "input rate must be positive" }),
+    cacheRead: finiteNumber.refine((v) => v > 0, { message: "cache-read rate must be positive" }),
+    cacheWrite: finiteNumber.refine((v) => v > 0, { message: "cache-write rate must be positive" }).optional(),
+    output: finiteNumber.refine((v) => v > 0, { message: "output rate must be positive" }),
+    /** True when Cursor's published policy exempts this release from the Token Rate. */
+    tokenRateExempt: z.boolean(),
+  })
+  .strict();
+
+export type CursorModelRates = z.infer<typeof cursorModelRatesSchema>;
+
 export const cursorEvalRecordSchema = z
   .object({
     /** Row identity from the cursor.com/evals table. */
@@ -47,6 +65,8 @@ export const cursorEvalRecordSchema = z
     tokensPerTask: optionalFiniteNumber,
     /** Published aggregate steps per task (raw display value), when present. */
     stepsPerTask: optionalFiniteNumber,
+    /** Published model rates from Cursor's pricing docs, when listed there. */
+    rates: cursorModelRatesSchema.optional(),
   })
   .strict();
 

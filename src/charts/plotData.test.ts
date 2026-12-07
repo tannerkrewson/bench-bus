@@ -4,6 +4,8 @@ import { AA_FIXTURE_RECORDS, aaDemoAdapter } from "./fixtures";
 import {
   buildChartPlot,
   clearlySurpassedGroups,
+  labLeaderPoints,
+  modelLab,
   discountDetailLines,
   discountHoverTitle,
   discountMath,
@@ -220,5 +222,31 @@ describe("clearlySurpassedGroups", () => {
       { id: "same-cost:x", label: "", x: 1, y: 40 },
     ], group);
     expect(surpassed.size).toBe(0);
+  });
+});
+
+describe("labLeaderPoints", () => {
+  const point = (id: string, label: string, y: number, x: number, brand?: PlottablePoint["brand"]): PlottablePoint =>
+    ({ id, label, x, y, ...(brand ? { brand } : {}) });
+
+  it("names labs by brand, or by the label's first word for unknown makers", () => {
+    expect(modelLab(point("amazon-ergo", "Amazon Ergo", 1, 1, "other"))).toBe("amazon");
+    expect(modelLab(point("minimax-m4", "MiniMax-M4", 1, 1))).toBe("minimax");
+    expect(modelLab(point("claude-opus", "Opus 5.5 max", 1, 1, "anthropic"))).toBe("anthropic");
+  });
+
+  it("keeps each lab's best point that reaches half the top score", () => {
+    const leaders = labLeaderPoints([
+      point("astra", "GPT-6.2 Astra", 60, 10, "openai"),
+      point("luna", "GPT-6 Luna", 30, 1, "openai"),
+      point("ergo", "Amazon Ergo", 38, 20, "other"),
+      point("ergo-lite", "Amazon Ergo Lite", 25, 2, "other"),
+      point("tiny", "Tiny Model", 29, 1, "other"),
+    ]);
+    expect(leaders.map(({ id }) => id)).toEqual(["astra", "ergo"]);
+  });
+
+  it("returns nothing for an empty set", () => {
+    expect(labLeaderPoints([])).toEqual([]);
   });
 });
