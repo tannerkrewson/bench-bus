@@ -2,6 +2,7 @@ import { z } from "zod";
 import { nonEmptyString } from "../../schemas/primitives";
 import type { AaFrontierIdentity } from "../aa/frontier";
 import type { CuratedModel } from "./curated";
+import { modelDisplayMetadata } from "../../charts/modelMetadata";
 
 /**
  * Explicit, version-controlled mapping from Artificial Analysis model identity
@@ -267,4 +268,98 @@ export function curatedAliases(models: readonly CuratedModel[]): AliasEntry[] {
     status: "confirmed" as const,
     ...(model.note ? { note: model.note } : {}),
   }));
+}
+
+/** AA identity plus the fields needed to verify an automatic name match. */
+export interface AaCatalogIdentity {
+  slug: string;
+  id: string;
+  name: string;
+  price1mInputTokens: number;
+  price1mOutputTokens: number;
+}
+
+/** OpenRouter and AA list prices may differ by rounding, never by more than this share. */
+export const NAME_MATCH_PRICE_TOLERANCE = 0.1;
+
+function displayKey(value: string): string {
+  return value
+    .toLocaleLowerCase()
+    .replace(/^claude\s+/, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** OpenRouter names are "Vendor: Model" or just "Model". */
+export function openRouterNameKey(name: string): string {
+  return displayKey(name.replace(/^[^:]+:\s*/, ""));
+}
+
+/** The AA model name without effort or source annotations. */
+export function aaNameKey(name: string, slug: string): string {
+  const metadata = modelDisplayMetadata(name, slug);
+  const base = metadata.effort ? metadata.label.slice(0, -metadata.effort.length).trim() : metadata.label;
+  return displayKey(base);
+}
+
+function pricesAgree(aa: number, openRouter: number | undefined): boolean {
+  if (openRouter === undefined || !Number.isFinite(aa) || !Number.isFinite(openRouter)) return false;
+  if (aa <= 0 || openRouter <= 0) return aa === openRouter;
+  return Math.abs(openRouter - aa) / aa <= NAME_MATCH_PRICE_TOLERANCE;
+}
+
+/**
+ * True when an OpenRouter model is the same product as an AA model by name and
+ * listed input/output prices. Both checks are required, so a renamed or
+ * differently priced model is never linked automatically.
+ */
+export function isNameAndPriceMatch(
+  aa: Pick<AaCatalogIdentity, "slug" | "name" | "price1mInputTokens" | "price1mOutputTokens">,
+  openRouter: { name: string; listedInputPrice?: number; listedOutputPrice?: number },
+): boolean {
+  return aaNameKey(aa.name, aa.slug) === openRouterNameKey(openRouter.name) &&
+    pricesAgree(aa.price1mInputTokens, openRouter.listedInputPrice) &&
+    pricesAgree(aa.price1mOutputTokens, openRouter.listedOutputPrice);
+}
+
+/**
+ * Link AA models that have no alias to the one OpenRouter model with the same
+ * name and matching listed prices. This keeps new releases priced from
+ * OpenRouter without a hand-written alias. Ambiguous names and price
+ * mismatches are reported for curation instead.
+ */
+export function nameMatchedAliases(
+  models: readonly AaCatalogIdentity[],
+  catalog: readonly CatalogModel[],
+): { entries: AliasEntry[]; priceMismatches: string[]; ambiguous: { aaModelSlug: string; candidates: string[] }[] } {
+  const byName = new Map<string, CatalogModel[]>();
+  for (const model of catalog) {
+    if (model.id.startsWith("~") || model.id.includes(":")) continue;
+    const key = openRouterNameKey(model.name);
+    byName.set(key, [...(byName.get(key) ?? []), model]);
+  }
+  const entries: AliasEntry[] = [];
+  const priceMismatches: string[] = [];
+  const ambiguous: { aaModelSlug: string; candidates: string[] }[] = [];
+  for (const model of models) {
+    const candidates = byName.get(aaNameKey(model.name, model.slug)) ?? [];
+    if (candidates.length > 1) {
+      ambiguous.push({ aaModelSlug: model.slug, candidates: candidates.map(({ id }) => id).sort() });
+      continue;
+    }
+    const match = candidates[0];
+    if (!match) continue;
+    if (!isNameAndPriceMatch(model, match)) {
+      priceMismatches.push(model.slug);
+      continue;
+    }
+    entries.push({
+      aaModelSlug: model.slug,
+      aaModelId: model.id,
+      openrouterId: match.id,
+      status: "provisional",
+      note: "Automatically included: the only OpenRouter model with this name, at matching listed prices.",
+    });
+  }
+  return { entries, priceMismatches: priceMismatches.sort(), ambiguous };
 }

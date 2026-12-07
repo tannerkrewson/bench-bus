@@ -7,7 +7,7 @@ import {
   type OpenRouterModelPricing,
 } from "../schemas";
 import type { DataBranchStore, ResolvedSnapshot } from "../snapshots/store";
-import type { AliasFile } from "../collectors/openrouter/mapping";
+import { isNameAndPriceMatch, type AliasFile } from "../collectors/openrouter/mapping";
 import { DEFAULT_CURATED_MODELS, type CuratedModel } from "../collectors/openrouter/curated";
 import {
   isNonReasoningModel,
@@ -204,8 +204,24 @@ export function joinAaWithPricing(
   );
   const pricingBySlug = new Map<string, OpenRouterModelPricing>();
   const pricingByOpenRouterId = new Map<string, OpenRouterModelPricing>();
+  const aaBySlug = new Map(aaModels.map((model) => [model.slug, model] as const));
   for (const record of pricing) {
+    // Automatic name links are re-verified against this AA snapshot. One that
+    // no longer matches is left out rather than failing the whole build.
     if (
+      !aliasSlugs.has(record.aaModelSlug) &&
+      !frontierSet.has(record.aaModelSlug) &&
+      !curatedIdentities.has(`${record.aaModelSlug}\u0000${record.permaslug}`) &&
+      record.catalogName !== undefined
+    ) {
+      const aaModel = aaBySlug.get(record.aaModelSlug);
+      if (!aaModel || aaModel.id !== record.aaModelId || !isNameAndPriceMatch(aaModel, {
+        name: record.catalogName,
+        listedInputPrice: record.listedInputPrice,
+        listedOutputPrice: record.listedOutputPrice,
+      })) continue;
+      provisionalSlugs.add(record.aaModelSlug);
+    } else if (
       !aliasSlugs.has(record.aaModelSlug) &&
       !frontierSet.has(record.aaModelSlug) &&
       !curatedIdentities.has(`${record.aaModelSlug}\u0000${record.permaslug}`)
@@ -278,7 +294,8 @@ export function joinAaWithPricing(
 }
 
 function toCursorRecords(records: CursorEvalRecord[]): DerivedCursorChartRecord[] {
-  return records.map((r) => ({
+  // A "none" effort row is the model without reasoning; it is never charted.
+  return records.filter((r) => !isNonReasoningModel(r.modelName, r.modelId)).map((r) => ({
     modelId: r.modelId,
     modelName: r.modelName,
     provider: r.provider,

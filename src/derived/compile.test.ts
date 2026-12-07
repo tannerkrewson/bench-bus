@@ -287,6 +287,26 @@ describe("compileBundle", () => {
     ).rejects.toThrow(/not present in the alias mapping/);
   });
 
+  it("re-verifies automatic name links and skips ones that no longer match", () => {
+    const ergo = {
+      ...validAaModel, slug: "amazon-ergo", id: "ergo-id", name: "Amazon Ergo", shortName: "Amazon Ergo",
+      price1mInputTokens: 1, price1mOutputTokens: 3,
+    };
+    const linked = {
+      ...validOpenRouterPricing, permaslug: "amazon/ergo-1.0", aaModelSlug: "amazon-ergo", aaModelId: "ergo-id",
+      catalogName: "Amazon Ergo", listedInputPrice: 1, listedOutputPrice: 3,
+    };
+    const joined = joinAaWithPricing([ergo], [linked], ALIASES);
+    expect(joined.records[0]!.providers.length).toBeGreaterThan(0);
+    expect(joined.provisionalUsed).toBe(1);
+    // A price change upstream breaks the link: the model falls back to AA listed pricing.
+    const stale = joinAaWithPricing([{ ...ergo, price1mInputTokens: 2 }], [linked], ALIASES);
+    expect(stale.records[0]!.providers).toEqual([]);
+    // Without a catalog name there is nothing to verify, so it stays unsanctioned.
+    const { catalogName: _name, ...unnamed } = linked;
+    expect(() => joinAaWithPricing([ergo], [unnamed], ALIASES)).toThrow(/unsanctioned/);
+  });
+
   it("excludes non-reasoning AA models while retaining reasoning variants", () => {
     const nonReasoning = {
       ...validAaModel,

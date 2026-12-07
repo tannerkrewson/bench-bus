@@ -55,6 +55,8 @@ export const openRouterModelPricingSchema = z
     listedOutputPrice: finiteNumber.optional(),
     listedCacheReadPrice: finiteNumber.optional(),
     listedCacheWritePrice: finiteNumber.optional(),
+    /** OpenRouter catalog name, used to re-verify automatic name matches. */
+    catalogName: nonEmptyString.optional(),
   })
   .strict();
 

@@ -15,6 +15,8 @@ import {
   type CatalogModel,
   curatedAliases,
   frontierAliases,
+  nameMatchedAliases,
+  type AaCatalogIdentity,
   parseAliasFile,
   provisionalAliases,
   suggestAliases,
@@ -64,6 +66,10 @@ export interface CollectorReport {
   unmatchedCuratedModels: string[];
   /** Frontier identities that had no unique exact catalog match. */
   unmatchedFrontierModels: string[];
+  /** AA models whose only same-name OpenRouter model has different listed prices. */
+  nameMatchPriceMismatches: string[];
+  /** Automatically linked models that could not be collected; skipped, not fatal. */
+  skippedAutomatic: ModelFailure[];
   records: OpenRouterModelPricing[];
   failures: ModelFailure[];
 }
@@ -97,6 +103,8 @@ export interface CollectorOptions {
   frontierModels?: readonly AaFrontierIdentity[];
   /** Explicit operator-forced identities, independent of frontier selection. */
   curatedModels?: readonly CuratedModel[];
+  /** Current AA models, linked by unique name and matching listed prices when no alias exists. */
+  aaModels?: readonly AaCatalogIdentity[];
   /** Fetch official provider discount metadata from OpenRouter model pages. */
   collectProviderDiscounts?: boolean;
   log?: (line: string) => void;
@@ -176,9 +184,23 @@ export async function collectOpenRouterPricing(
     .sort();
   // Do not admit a curated identity that the catalog cannot resolve, but keep
   // it in the run report so a missing upstream identity is never silent.
-  const additions = [...frontier.entries, ...curated.filter((entry) => catalogIds.has(entry.openrouterId))];
+  const curatedAdditions = curated.filter((entry) => catalogIds.has(entry.openrouterId));
+  const ruleSlugs = new Set([
+    ...aliasFile.entries, ...frontier.entries, ...curatedAdditions,
+  ].map((entry) => entry.aaModelSlug));
+  const nameMatched = nameMatchedAliases(
+    (options.aaModels ?? []).filter((model) => !ruleSlugs.has(model.slug)),
+    catalog,
+  );
+  const additions = [...frontier.entries, ...curatedAdditions, ...nameMatched.entries];
+  // Pipeline-selected links are best effort: one failing must not block the rest.
+  const automaticSlugs = new Set([...frontier.entries, ...nameMatched.entries].map((entry) => entry.aaModelSlug));
   const existingSlugs = new Set(aliasFile.entries.map((entry) => entry.aaModelSlug));
-  const uniqueAdditions = additions.filter((entry) => !existingSlugs.has(entry.aaModelSlug));
+  const uniqueAdditions = additions.filter((entry) => {
+    if (existingSlugs.has(entry.aaModelSlug)) return false;
+    existingSlugs.add(entry.aaModelSlug);
+    return true;
+  });
   const entries: AliasEntry[] = [...aliasFile.entries, ...uniqueAdditions];
   const effectiveAliasFile = { ...aliasFile, entries };
   const effectiveProvisionalUsed = provisionalAliases(effectiveAliasFile).map((e) => e.aaModelSlug);
@@ -303,6 +325,7 @@ export async function collectOpenRouterPricing(
         ...(listed?.listedCacheWritePrice !== undefined
           ? { listedCacheWritePrice: listed.listedCacheWritePrice }
           : {}),
+        ...(listed?.name ? { catalogName: listed.name } : {}),
       };
       const parsed = openRouterModelPricingSchema.safeParse(candidate);
       if (!parsed.success) {
@@ -330,6 +353,10 @@ export async function collectOpenRouterPricing(
   });
 
   const mappedAaSlugs = new Set(effectiveAliasFile.entries.map((entry) => entry.aaModelSlug));
+  const skippedAutomatic = failures.filter((failure) =>
+    automaticSlugs.has(failure.aaModelSlug) && !aliasFile.entries.some((entry) => entry.aaModelSlug === failure.aaModelSlug));
+  const fatalFailures = failures.filter((failure) => !skippedAutomatic.includes(failure));
+  for (const failure of skippedAutomatic) log(`skipping automatic link ${failure.aaModelSlug} (${failure.openrouterId}): ${failure.detail}`);
   const report: CollectorReport = {
     observedAt,
     mappingRef: OPENROUTER_SOURCE_METADATA.mappingRef,
@@ -346,11 +373,13 @@ export async function collectOpenRouterPricing(
         .filter((model) => !mappedAaSlugs.has(model.aaModelSlug))
         .map((model) => model.aaModelSlug),
     ].sort(),
+    nameMatchPriceMismatches: nameMatched.priceMismatches,
+    skippedAutomatic,
     records: records.sort((a, b) => (a.aaModelSlug < b.aaModelSlug ? -1 : a.aaModelSlug > b.aaModelSlug ? 1 : 0)),
-    failures,
+    failures: fatalFailures,
   };
 
-  if (failures.length > 0) {
+  if (fatalFailures.length > 0) {
     throw new CollectorError(report);
   }
   return report;
@@ -386,6 +415,15 @@ export function formatReport(report: CollectorReport): string {
   ];
   if (report.provisionalUsed.length > 0) {
     lines.push(`PROVISIONAL aliases used (unverified identity): ${report.provisionalUsed.join(", ")}`);
+  }
+  if ((report.nameMatchPriceMismatches ?? []).length > 0) {
+    lines.push(
+      `same-name OpenRouter models with different listed prices (not linked; review): ` +
+        report.nameMatchPriceMismatches.join(", "),
+    );
+  }
+  for (const failure of report.skippedAutomatic ?? []) {
+    lines.push(`skipped automatic link [${failure.category}] ${failure.aaModelSlug} (${failure.openrouterId}): ${failure.detail}`);
   }
   if (report.suggestedObvious.length > 0) {
     lines.push(

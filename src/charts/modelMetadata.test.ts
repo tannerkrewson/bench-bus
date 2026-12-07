@@ -101,6 +101,9 @@ describe("modelDisplayMetadata", () => {
     expect(isNonReasoningModel("GPT-5.6 Luna (Non-reasoning)", "gpt-5-6-luna")).toBe(true);
     expect(isNonReasoningModel("GPT-5.6 Luna high", "gpt-5-6-luna-high")).toBe(false);
     expect(isNonReasoningModel("GPT-5.6 Luna", "gpt-5-6-luna-non-reasoning")).toBe(true);
+    expect(isNonReasoningModel("GPT-6.1 Terra None", "gpt-6-1-terra-none")).toBe(true);
+    expect(isNonReasoningModel("GPT-6 Luna (none)")).toBe(true);
+    expect(isNonReasoningModel("Nonesuch 2", "nonesuch-2")).toBe(false);
   });
 
   it("prefers high as a family label, then the highest available effort", () => {

@@ -600,3 +600,45 @@ describe("collectOpenRouterPricing", () => {
     }
   });
 });
+
+describe("automatic name links", () => {
+  const extraCatalog = {
+    ...catalogFixture,
+    data: [
+      ...catalogFixture.data,
+      { ...catalogFixture.data[0]!, id: "amazon/ergo-1.0", canonical_slug: "amazon/ergo-1.0-20261201", name: "Amazon Ergo", pricing: { prompt: "0.000001", completion: "0.000003" } },
+      { ...catalogFixture.data[0]!, id: "amazon/ergo-lite", canonical_slug: "amazon/ergo-lite-20261201", name: "Amazon: Ergo Lite", pricing: { prompt: "0.0000001", completion: "0.0000003" } },
+      { ...catalogFixture.data[0]!, id: "acme/broken", canonical_slug: "acme/broken-20261201", name: "Acme Broken", pricing: { prompt: "0.000001", completion: "0.000001" } },
+    ],
+  };
+  const aa = (slug: string, name: string, input: number, output: number) =>
+    ({ slug, id: `${slug}-id`, name, price1mInputTokens: input, price1mOutputTokens: output });
+
+  it("links unique same-name models at matching prices and skips failures without failing the run", async () => {
+    const base = baseOptions();
+    const report = await collectOpenRouterPricing({
+      ...base,
+      fetchImpl: routerFetch({ "api/v1/models": extraCatalog, "ergo-1.0-20261201": fullPricing, "claude-opus-5-20260723": fullPricing,
+        "claude-sonnet-5-20260630": fullPricing, "gpt-5.6-sol-20260709": fullPricing, "gemini-3.7-flash-20260813": fullPricing,
+        "glm-5.3-20260816": fullPricing, "kimi-k3-20260715": fullPricing, "grok-4.6-20260810": fullPricing,
+        "deepseek-v4-pro-20260813": fullPricing, "qwen3.8-max-20260803": fullPricing,
+        "nemotron-3-super-120b-a12b-20230311": fullPricing, "acme/broken": () => jsonResponse({}, 500) }),
+      aaModels: [
+        aa("amazon-ergo-xhigh", "Amazon Ergo (Reasoning, xhigh)", 1, 3),
+        aa("ergo-lite", "Ergo Lite", 2, 6),
+        aa("acme-broken", "Acme Broken", 1, 1),
+        // Already in the alias file: its curated link wins.
+        aa("claude-opus-5", "Claude Opus 5", 99, 99),
+      ],
+    });
+    const ergo = report.records.find((record) => record.aaModelSlug === "amazon-ergo-xhigh");
+    expect(ergo).toMatchObject({ permaslug: "amazon/ergo-1.0", aaModelId: "amazon-ergo-xhigh-id", catalogName: "Amazon Ergo" });
+    expect(report.provisionalUsed).toContain("amazon-ergo-xhigh");
+    expect(report.nameMatchPriceMismatches).toEqual(["ergo-lite"]);
+    expect(report.skippedAutomatic.map((failure) => failure.aaModelSlug)).toEqual(["acme-broken"]);
+    expect(report.failures).toEqual([]);
+    expect(report.records.find((record) => record.aaModelSlug === "claude-opus-5")?.permaslug).toBe("anthropic/claude-opus-5");
+    expect(formatReport(report)).toMatch(/different listed prices.*ergo-lite/);
+    expect(formatReport(report)).toMatch(/skipped automatic link .*acme-broken/);
+  });
+});

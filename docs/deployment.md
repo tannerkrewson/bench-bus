@@ -57,6 +57,15 @@ plottable effort for that model. The picker and shared URLs select whole
 models as well.
 Historical aliases stay in the mapping for archived snapshots.
 
+The OpenRouter collector also links an AA model with no alias when exactly
+one OpenRouter model has the same name and its listed input and output prices
+are within 10% of AA's (`nameMatchedAliases` in
+`src/collectors/openrouter/mapping.ts`). The derived build re-checks those
+links and drops any that no longer match. A frontier or name-matched link that
+fails to collect is skipped and reported instead of failing the refresh. Same-name
+models at different prices are reported for review, not linked. Rows with a
+"none" reasoning effort are treated like non-reasoning rows and never charted.
+
 The Cursor collector also reads Cursor's pricing docs
 (`https://cursor.com/docs/models-and-pricing.md`, parsed in
 `src/collectors/cursor/pricingDocs.ts`) and stores each third-party row's

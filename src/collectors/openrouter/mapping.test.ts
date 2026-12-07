@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   AliasFileError,
+  aaNameKey,
   curatedAliases,
+  isNameAndPriceMatch,
+  nameMatchedAliases,
+  openRouterNameKey,
   frontierAliases,
   loadAliasFile,
   parseAliasFile,
@@ -243,5 +247,32 @@ describe("provisionalAliases", () => {
       }),
     );
     expect(provisionalAliases(file).map((e) => e.aaModelSlug)).toEqual(["grok-4.6"]);
+  });
+});
+
+describe("name-and-price matching", () => {
+  const ergo = { slug: "amazon-ergo", id: "x", name: "Amazon Ergo", price1mInputTokens: 1, price1mOutputTokens: 3 };
+
+  it("matches names across vendor prefixes, efforts and Claude prefixes", () => {
+    expect(openRouterNameKey("Google: Gemini 4 Neon")).toBe(aaNameKey("Gemini 4 Neon (Reasoning, xhigh)", "gemini-4-neon"));
+    expect(openRouterNameKey("Anthropic: Claude Opus 5.5")).toBe(aaNameKey("Claude Opus 5.5 (max)", "claude-opus-5-5"));
+    expect(openRouterNameKey("MiniMax: MiniMax-M4")).toBe(aaNameKey("MiniMax-M4", "minimax-m4"));
+  });
+
+  it("requires listed prices within the tolerance", () => {
+    expect(isNameAndPriceMatch(ergo, { name: "Amazon Ergo", listedInputPrice: 1.05, listedOutputPrice: 2.9 })).toBe(true);
+    expect(isNameAndPriceMatch(ergo, { name: "Amazon Ergo", listedInputPrice: 0.5, listedOutputPrice: 3 })).toBe(false);
+    expect(isNameAndPriceMatch(ergo, { name: "Amazon Ergo", listedInputPrice: 1 })).toBe(false);
+    expect(isNameAndPriceMatch(ergo, { name: "Amazon Ergo Pro", listedInputPrice: 1, listedOutputPrice: 3 })).toBe(false);
+  });
+
+  it("never links an ambiguous name", () => {
+    const catalog = [
+      { id: "a/ergo", canonicalSlug: "a/ergo", name: "Amazon Ergo", listedInputPrice: 1, listedOutputPrice: 3 },
+      { id: "b/ergo", canonicalSlug: "b/ergo", name: "Other: Amazon Ergo", listedInputPrice: 1, listedOutputPrice: 3 },
+    ];
+    const result = nameMatchedAliases([ergo], catalog);
+    expect(result.entries).toEqual([]);
+    expect(result.ambiguous).toEqual([{ aaModelSlug: "amazon-ergo", candidates: ["a/ergo", "b/ergo"] }]);
   });
 });

@@ -21,9 +21,14 @@ type ModelEffort = (typeof EFFORT_NAMES)[number];
 const EFFORT_PATTERN = /^(.*?)(?:\s*\(\s*(?:(?:adaptive\s+)?reasoning\s*,\s*)?(extra\s+high|xhigh|none|minimal|low|medium|high|max)(?:\s+effort)?(?:\s*,[^)]*)*\s*\)|\s+(extra\s+high|xhigh|none|minimal|low|medium|high|max)(?:\s+effort)?)\s*$/i;
 const NON_REASONING_PATTERN = /\bnon[\s-]*reasoning\b/i;
 
-/** Source feeds may publish a non-reasoning base beside reasoning variants. */
+/**
+ * Source feeds may publish a non-reasoning base beside reasoning variants,
+ * either labeled non-reasoning or as a "none" reasoning effort. Neither is
+ * charted.
+ */
 export function isNonReasoningModel(label: string, id?: string): boolean {
-  return NON_REASONING_PATTERN.test(label) || NON_REASONING_PATTERN.test(id ?? "");
+  return NON_REASONING_PATTERN.test(label) || NON_REASONING_PATTERN.test(id ?? "") ||
+    /\s(?:\(\s*)?none(?:\s+effort)?\s*\)?\s*$/i.test(label) || /-none$/i.test(id ?? "");
 }
 
 function normalizeWhitespace(value: string): string {

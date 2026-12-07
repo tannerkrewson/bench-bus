@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseCuratedModelConfig } from "./curated";
 import { computeAaListedParetoFrontier } from "../aa/frontier";
+import { isNonReasoningModel } from "../../charts/modelMetadata";
 import { artificialAnalysisModelSchema } from "../../schemas";
 import {
   collectOpenRouterPricing,
@@ -100,14 +101,21 @@ async function main(): Promise<void> {
 
   try {
     let frontierModels = undefined;
+    let aaModels = undefined;
     if (args.frontierAaPath !== undefined) {
       const raw = JSON.parse(readFileSync(args.frontierAaPath, "utf8")) as { records?: unknown[] };
       const records = (raw.records ?? []).map((record) => artificialAnalysisModelSchema.parse(record));
       frontierModels = computeAaListedParetoFrontier(records).map(({ slug, id }) => ({ slug, id }));
+      // Non-reasoning rows are never plotted, so they need no pricing link.
+      aaModels = records
+        .filter((record) => !isNonReasoningModel(record.name, record.slug))
+        .map(({ slug, id, name, price1mInputTokens, price1mOutputTokens }) =>
+          ({ slug, id, name, price1mInputTokens, price1mOutputTokens }));
     }
     const report = await collectOpenRouterPricing({
       aliasPath: args.aliasPath,
       frontierModels,
+      aaModels,
       concurrency: args.concurrency,
       timeoutMs: args.timeoutMs,
       retries: args.retries,
