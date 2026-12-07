@@ -317,21 +317,45 @@ export function isNameAndPriceMatch(
   aa: Pick<AaCatalogIdentity, "slug" | "name" | "price1mInputTokens" | "price1mOutputTokens">,
   openRouter: { name: string; listedInputPrice?: number; listedOutputPrice?: number },
 ): boolean {
-  return aaNameKey(aa.name, aa.slug) === openRouterNameKey(openRouter.name) &&
-    pricesAgree(aa.price1mInputTokens, openRouter.listedInputPrice) &&
-    pricesAgree(aa.price1mOutputTokens, openRouter.listedOutputPrice);
+  return isNameMatch(aa, openRouter.name) && aaPricesAgree(aa, openRouter.listedInputPrice, openRouter.listedOutputPrice);
+}
+
+export function isNameMatch(aa: Pick<AaCatalogIdentity, "slug" | "name">, openRouterName: string): boolean {
+  return aaNameKey(aa.name, aa.slug) === openRouterNameKey(openRouterName);
+}
+
+/** True when an input/output price pair matches AA's listed prices within the tolerance. */
+export function aaPricesAgree(
+  aa: Pick<AaCatalogIdentity, "price1mInputTokens" | "price1mOutputTokens">,
+  input: number | undefined,
+  output: number | undefined,
+): boolean {
+  return pricesAgree(aa.price1mInputTokens, input) && pricesAgree(aa.price1mOutputTokens, output);
+}
+
+export const NAME_MATCH_NOTE =
+  "Automatically included: the only OpenRouter model with this name, sold at AA's listed prices.";
+
+export function nameMatchedEntry(model: AaCatalogIdentity, openrouterId: string): AliasEntry {
+  return { aaModelSlug: model.slug, aaModelId: model.id, openrouterId, status: "provisional", note: NAME_MATCH_NOTE };
 }
 
 /**
  * Link AA models that have no alias to the one OpenRouter model with the same
- * name and matching listed prices. This keeps new releases priced from
- * OpenRouter without a hand-written alias. Ambiguous names and price
- * mismatches are reported for curation instead.
+ * name whose catalog price matches AA's listed prices. This keeps new releases
+ * priced from OpenRouter without a hand-written alias. OpenRouter's catalog
+ * price is often its cheapest provider, so a same-name model at a different
+ * catalog price is returned in `priceMismatches` for the caller to check
+ * against individual provider prices. Ambiguous names are never linked.
  */
 export function nameMatchedAliases(
   models: readonly AaCatalogIdentity[],
   catalog: readonly CatalogModel[],
-): { entries: AliasEntry[]; priceMismatches: string[]; ambiguous: { aaModelSlug: string; candidates: string[] }[] } {
+): {
+  entries: AliasEntry[];
+  priceMismatches: { model: AaCatalogIdentity; openrouterId: string }[];
+  ambiguous: { aaModelSlug: string; candidates: string[] }[];
+} {
   const byName = new Map<string, CatalogModel[]>();
   for (const model of catalog) {
     if (model.id.startsWith("~") || model.id.includes(":")) continue;
@@ -339,7 +363,7 @@ export function nameMatchedAliases(
     byName.set(key, [...(byName.get(key) ?? []), model]);
   }
   const entries: AliasEntry[] = [];
-  const priceMismatches: string[] = [];
+  const priceMismatches: { model: AaCatalogIdentity; openrouterId: string }[] = [];
   const ambiguous: { aaModelSlug: string; candidates: string[] }[] = [];
   for (const model of models) {
     const candidates = byName.get(aaNameKey(model.name, model.slug)) ?? [];
@@ -350,16 +374,10 @@ export function nameMatchedAliases(
     const match = candidates[0];
     if (!match) continue;
     if (!isNameAndPriceMatch(model, match)) {
-      priceMismatches.push(model.slug);
+      priceMismatches.push({ model, openrouterId: match.id });
       continue;
     }
-    entries.push({
-      aaModelSlug: model.slug,
-      aaModelId: model.id,
-      openrouterId: match.id,
-      status: "provisional",
-      note: "Automatically included: the only OpenRouter model with this name, at matching listed prices.",
-    });
+    entries.push(nameMatchedEntry(model, match.id));
   }
-  return { entries, priceMismatches: priceMismatches.sort(), ambiguous };
+  return { entries, priceMismatches, ambiguous };
 }

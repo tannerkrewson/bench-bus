@@ -7,7 +7,7 @@ import {
   type OpenRouterModelPricing,
 } from "../schemas";
 import type { DataBranchStore, ResolvedSnapshot } from "../snapshots/store";
-import { isNameAndPriceMatch, type AliasFile } from "../collectors/openrouter/mapping";
+import { isNameMatch, type AliasFile } from "../collectors/openrouter/mapping";
 import { DEFAULT_CURATED_MODELS, type CuratedModel } from "../collectors/openrouter/curated";
 import {
   isNonReasoningModel,
@@ -206,8 +206,9 @@ export function joinAaWithPricing(
   const pricingByOpenRouterId = new Map<string, OpenRouterModelPricing>();
   const aaBySlug = new Map(aaModels.map((model) => [model.slug, model] as const));
   for (const record of pricing) {
-    // Automatic name links are re-verified against this AA snapshot. One that
-    // no longer matches is left out rather than failing the whole build.
+    // Automatic name links are re-verified against this AA snapshot (prices
+    // were checked per provider at collection). One that no longer matches is
+    // left out rather than failing the whole build.
     if (
       !aliasSlugs.has(record.aaModelSlug) &&
       !frontierSet.has(record.aaModelSlug) &&
@@ -215,11 +216,7 @@ export function joinAaWithPricing(
       record.catalogName !== undefined
     ) {
       const aaModel = aaBySlug.get(record.aaModelSlug);
-      if (!aaModel || aaModel.id !== record.aaModelId || !isNameAndPriceMatch(aaModel, {
-        name: record.catalogName,
-        listedInputPrice: record.listedInputPrice,
-        listedOutputPrice: record.listedOutputPrice,
-      })) continue;
+      if (!aaModel || aaModel.id !== record.aaModelId || !isNameMatch(aaModel, record.catalogName)) continue;
       provisionalSlugs.add(record.aaModelSlug);
     } else if (
       !aliasSlugs.has(record.aaModelSlug) &&

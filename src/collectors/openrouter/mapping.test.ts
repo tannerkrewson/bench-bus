@@ -266,6 +266,14 @@ describe("name-and-price matching", () => {
     expect(isNameAndPriceMatch(ergo, { name: "Amazon Ergo Pro", listedInputPrice: 1, listedOutputPrice: 3 })).toBe(false);
   });
 
+  it("returns a same-name model at a different catalog price for a provider check", () => {
+    const catalog = [{ id: "t/inkling-2-small", canonicalSlug: "t/inkling-2-small", name: "Thinking Machines: Inkling 2 Small", listedInputPrice: 0.15, listedOutputPrice: 0.5 }];
+    const inkling = { slug: "inkling-2-small", id: "i", name: "Inkling 2 Small", price1mInputTokens: 0.3, price1mOutputTokens: 1 };
+    const result = nameMatchedAliases([inkling], catalog);
+    expect(result.entries).toEqual([]);
+    expect(result.priceMismatches).toEqual([{ model: inkling, openrouterId: "t/inkling-2-small" }]);
+  });
+
   it("never links an ambiguous name", () => {
     const catalog = [
       { id: "a/ergo", canonicalSlug: "a/ergo", name: "Amazon Ergo", listedInputPrice: 1, listedOutputPrice: 3 },

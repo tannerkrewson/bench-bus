@@ -299,8 +299,8 @@ describe("compileBundle", () => {
     const joined = joinAaWithPricing([ergo], [linked], ALIASES);
     expect(joined.records[0]!.providers.length).toBeGreaterThan(0);
     expect(joined.provisionalUsed).toBe(1);
-    // A price change upstream breaks the link: the model falls back to AA listed pricing.
-    const stale = joinAaWithPricing([{ ...ergo, price1mInputTokens: 2 }], [linked], ALIASES);
+    // A rename upstream breaks the link: the model falls back to AA listed pricing.
+    const stale = joinAaWithPricing([{ ...ergo, name: "Amazon Ergo 2" }], [linked], ALIASES);
     expect(stale.records[0]!.providers).toEqual([]);
     // Without a catalog name there is nothing to verify, so it stays unsanctioned.
     const { catalogName: _name, ...unnamed } = linked;

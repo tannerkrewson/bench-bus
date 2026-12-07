@@ -15,7 +15,9 @@ import {
   type CatalogModel,
   curatedAliases,
   frontierAliases,
+  aaPricesAgree,
   nameMatchedAliases,
+  nameMatchedEntry,
   type AaCatalogIdentity,
   parseAliasFile,
   provisionalAliases,
@@ -192,9 +194,29 @@ export async function collectOpenRouterPricing(
     (options.aaModels ?? []).filter((model) => !ruleSlugs.has(model.slug)),
     catalog,
   );
-  const additions = [...frontier.entries, ...curatedAdditions, ...nameMatched.entries];
+  // The catalog price is often OpenRouter's cheapest provider. Accept a
+  // same-name model when any one of its providers sells at AA's listed prices.
+  const nameMatchedEntries = [...nameMatched.entries];
+  const nameMatchPriceMismatches: string[] = [];
+  const endpointPrices = new Map<string, Promise<{ input: number; output: number }[]>>();
+  for (const { model, openrouterId } of nameMatched.priceMismatches) {
+    if (!endpointPrices.has(openrouterId)) {
+      endpointPrices.set(openrouterId, fetchEndpointPrices(openrouterId, fetchImpl, timeoutMs).catch((error: unknown) => {
+        log(`endpoint prices unavailable for ${openrouterId}: ${String(error)}`);
+        return [];
+      }));
+    }
+    const prices = await endpointPrices.get(openrouterId)!;
+    if (prices.some(({ input, output }) => aaPricesAgree(model, input, output))) {
+      nameMatchedEntries.push(nameMatchedEntry(model, openrouterId));
+    } else {
+      nameMatchPriceMismatches.push(model.slug);
+    }
+  }
+  nameMatchPriceMismatches.sort();
+  const additions = [...frontier.entries, ...curatedAdditions, ...nameMatchedEntries];
   // Pipeline-selected links are best effort: one failing must not block the rest.
-  const automaticSlugs = new Set([...frontier.entries, ...nameMatched.entries].map((entry) => entry.aaModelSlug));
+  const automaticSlugs = new Set([...frontier.entries, ...nameMatchedEntries].map((entry) => entry.aaModelSlug));
   const existingSlugs = new Set(aliasFile.entries.map((entry) => entry.aaModelSlug));
   const uniqueAdditions = additions.filter((entry) => {
     if (existingSlugs.has(entry.aaModelSlug)) return false;
@@ -373,7 +395,7 @@ export async function collectOpenRouterPricing(
         .filter((model) => !mappedAaSlugs.has(model.aaModelSlug))
         .map((model) => model.aaModelSlug),
     ].sort(),
-    nameMatchPriceMismatches: nameMatched.priceMismatches,
+    nameMatchPriceMismatches,
     skippedAutomatic,
     records: records.sort((a, b) => (a.aaModelSlug < b.aaModelSlug ? -1 : a.aaModelSlug > b.aaModelSlug ? 1 : 0)),
     failures: fatalFailures,
@@ -383,6 +405,25 @@ export async function collectOpenRouterPricing(
     throw new CollectorError(report);
   }
   return report;
+}
+
+/** Per-provider list prices (USD per 1M tokens) from OpenRouter's public endpoints API. */
+async function fetchEndpointPrices(
+  openrouterId: string,
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+): Promise<{ input: number; output: number }[]> {
+  const response = await fetchImpl(`https://openrouter.ai/api/v1/models/${openrouterId}/endpoints`, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const body = (await response.json()) as { data?: { endpoints?: { pricing?: { prompt?: string; completion?: string } }[] } };
+  return (body.data?.endpoints ?? []).flatMap(({ pricing }) => {
+    const input = Number(pricing?.prompt) * 1e6;
+    const output = Number(pricing?.completion) * 1e6;
+    return Number.isFinite(input) && Number.isFinite(output) && input > 0 && output > 0 ? [{ input, output }] : [];
+  });
 }
 
 /**
@@ -418,7 +459,7 @@ export function formatReport(report: CollectorReport): string {
   }
   if ((report.nameMatchPriceMismatches ?? []).length > 0) {
     lines.push(
-      `same-name OpenRouter models with different listed prices (not linked; review): ` +
+      `same-name OpenRouter models with no provider at AA's listed prices (not linked; review): ` +
         report.nameMatchPriceMismatches.join(", "),
     );
   }

@@ -608,6 +608,7 @@ describe("automatic name links", () => {
       ...catalogFixture.data,
       { ...catalogFixture.data[0]!, id: "amazon/ergo-1.0", canonical_slug: "amazon/ergo-1.0-20261201", name: "Amazon Ergo", pricing: { prompt: "0.000001", completion: "0.000003" } },
       { ...catalogFixture.data[0]!, id: "amazon/ergo-lite", canonical_slug: "amazon/ergo-lite-20261201", name: "Amazon: Ergo Lite", pricing: { prompt: "0.0000001", completion: "0.0000003" } },
+      { ...catalogFixture.data[0]!, id: "amazon/ergo-max", canonical_slug: "amazon/ergo-max-20261201", name: "Amazon Ergo Max", pricing: { prompt: "0.0000001", completion: "0.0000003" } },
       { ...catalogFixture.data[0]!, id: "acme/broken", canonical_slug: "acme/broken-20261201", name: "Acme Broken", pricing: { prompt: "0.000001", completion: "0.000001" } },
     ],
   };
@@ -618,14 +619,25 @@ describe("automatic name links", () => {
     const base = baseOptions();
     const report = await collectOpenRouterPricing({
       ...base,
-      fetchImpl: routerFetch({ "api/v1/models": extraCatalog, "ergo-1.0-20261201": fullPricing, "claude-opus-5-20260723": fullPricing,
+      fetchImpl: routerFetch({
+        // Endpoint routes come first: the catalog route below matches their URLs too.
+        "models/amazon/ergo-lite/endpoints": { data: { endpoints: [
+          { pricing: { prompt: "0.0000001", completion: "0.0000003" } },
+          { pricing: { prompt: "0.000002", completion: "0.000006" } },
+        ] } },
+        "models/amazon/ergo-max/endpoints": { data: { endpoints: [{ pricing: { prompt: "0.0000001", completion: "0.0000003" } }] } },
+        "api/v1/models": extraCatalog, "ergo-1.0-20261201": fullPricing, "claude-opus-5-20260723": fullPricing,
         "claude-sonnet-5-20260630": fullPricing, "gpt-5.6-sol-20260709": fullPricing, "gemini-3.7-flash-20260813": fullPricing,
         "glm-5.3-20260816": fullPricing, "kimi-k3-20260715": fullPricing, "grok-4.6-20260810": fullPricing,
         "deepseek-v4-pro-20260813": fullPricing, "qwen3.8-max-20260803": fullPricing,
-        "nemotron-3-super-120b-a12b-20230311": fullPricing, "acme/broken": () => jsonResponse({}, 500) }),
+        "nemotron-3-super-120b-a12b-20230311": fullPricing, "acme/broken": () => jsonResponse({}, 500),
+        "ergo-lite-20261201": fullPricing }),
       aaModels: [
         aa("amazon-ergo-xhigh", "Amazon Ergo (Reasoning, xhigh)", 1, 3),
+        // Catalog price is the cheapest provider; another provider sells at AA's price.
         aa("ergo-lite", "Ergo Lite", 2, 6),
+        // No provider sells at AA's price.
+        aa("ergo-max", "Amazon Ergo Max", 2, 6),
         aa("acme-broken", "Acme Broken", 1, 1),
         // Already in the alias file: its curated link wins.
         aa("claude-opus-5", "Claude Opus 5", 99, 99),
@@ -634,11 +646,12 @@ describe("automatic name links", () => {
     const ergo = report.records.find((record) => record.aaModelSlug === "amazon-ergo-xhigh");
     expect(ergo).toMatchObject({ permaslug: "amazon/ergo-1.0", aaModelId: "amazon-ergo-xhigh-id", catalogName: "Amazon Ergo" });
     expect(report.provisionalUsed).toContain("amazon-ergo-xhigh");
-    expect(report.nameMatchPriceMismatches).toEqual(["ergo-lite"]);
+    expect(report.records.find((record) => record.aaModelSlug === "ergo-lite")?.permaslug).toBe("amazon/ergo-lite");
+    expect(report.nameMatchPriceMismatches).toEqual(["ergo-max"]);
     expect(report.skippedAutomatic.map((failure) => failure.aaModelSlug)).toEqual(["acme-broken"]);
     expect(report.failures).toEqual([]);
     expect(report.records.find((record) => record.aaModelSlug === "claude-opus-5")?.permaslug).toBe("anthropic/claude-opus-5");
-    expect(formatReport(report)).toMatch(/different listed prices.*ergo-lite/);
+    expect(formatReport(report)).toMatch(/AA's listed prices.*ergo-max/);
     expect(formatReport(report)).toMatch(/skipped automatic link .*acme-broken/);
   });
 });
