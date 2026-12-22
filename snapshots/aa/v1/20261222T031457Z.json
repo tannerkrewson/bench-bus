@@ -1,0 +1,2106 @@
+{
+  "schemaVersion": 1,
+  "source": "aa",
+  "recordSchemaVersion": 1,
+  "observedAt": "2026-12-22T03:14:57.600Z",
+  "records": [
+    {
+      "id": "d17d37b6-218d-4933-a82e-02a44da5d142",
+      "slug": "amazon-ergo",
+      "name": "Amazon Ergo",
+      "shortName": "Amazon Ergo",
+      "releaseDate": "2026-12-01",
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 3,
+      "cacheHitPrice": 0.03,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 34.830384422829,
+      "intelligenceIndexCost": {
+        "total": 1472.5469449748787
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 17580926840,
+        "output": 173183972,
+        "answer": 48916479,
+        "reasoning": 124267493
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.195238095238095,
+        "hleDiamond": 0.205,
+        "gdpPdfAllPass": 0.246,
+        "mlcrOverall": 0.305555555555556,
+        "omniscience": 19.066666666666666
+      }
+    },
+    {
+      "id": "593f2d23-247b-41c9-a679-cebd225f0a9a",
+      "slug": "claude-fable-5-2",
+      "name": "Claude Fable 5.2 (Max, Default Fallback)",
+      "shortName": "Claude Fable 5.2 (max)",
+      "releaseDate": "2026-11-09",
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 61.6210085199667,
+      "intelligenceIndexCost": {
+        "total": 23285.60811879656
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 33449525451,
+        "output": 272702101,
+        "answer": 70183326,
+        "reasoning": 202518775
+      },
+      "evaluations": {
+        "terminalBench40": 0.595959595959596,
+        "terminalBenchScience": 0.733333333333333,
+        "hleDiamond": 0.802,
+        "gdpPdfAllPass": 0.436,
+        "mlcrOverall": 0.438888888888889,
+        "omniscience": 66.76666666666667
+      }
+    },
+    {
+      "id": "fdc1913b-9497-45ef-83f7-17dae756f37e",
+      "slug": "claude-fable-5-2-high",
+      "name": "Claude Fable 5.2 (High, Default Fallback)",
+      "shortName": "Claude Fable 5.2 (high)",
+      "releaseDate": "2026-11-09",
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 58.0533971742478,
+      "intelligenceIndexCost": {
+        "total": 7218.597213894817
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 8973165646,
+        "output": 86728149,
+        "answer": 33805628,
+        "reasoning": 52922521
+      },
+      "evaluations": {
+        "terminalBench40": 0.595959595959596,
+        "terminalBenchScience": 0.7,
+        "hleDiamond": 0.738,
+        "gdpPdfAllPass": 0.416,
+        "omniscience": 64.03333333333333
+      }
+    },
+    {
+      "id": "cfc7acb1-d903-4858-9b6c-6c7776caf8f9",
+      "slug": "claude-fable-5-2-low",
+      "name": "Claude Fable 5.2 (Low, Default Fallback)",
+      "shortName": "Claude Fable 5.2 (low)",
+      "releaseDate": "2026-11-09",
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 50.6421645700685,
+      "intelligenceIndexCost": {
+        "total": 2468.275315815106
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 2082357518,
+        "output": 31821539,
+        "answer": 17107147,
+        "reasoning": 14714392
+      },
+      "evaluations": {
+        "terminalBench40": 0.545454545454545,
+        "terminalBenchScience": 0.538095238095238,
+        "hleDiamond": 0.608,
+        "gdpPdfAllPass": 0.398,
+        "omniscience": 62.93333333333333
+      }
+    },
+    {
+      "id": "0c9b4e05-9259-42cc-b40e-d6acbbeaa7e8",
+      "slug": "claude-fable-5-2-medium",
+      "name": "Claude Fable 5.2 (Medium, Default Fallback)",
+      "shortName": "Claude Fable 5.2 (medium)",
+      "releaseDate": "2026-11-09",
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 53.5376399869308,
+      "intelligenceIndexCost": {
+        "total": 3033.9050365651124
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 2800697679,
+        "output": 38700660,
+        "answer": 19597330,
+        "reasoning": 19103330
+      },
+      "evaluations": {
+        "terminalBench40": 0.55050505050505,
+        "terminalBenchScience": 0.604761904761905,
+        "hleDiamond": 0.663,
+        "gdpPdfAllPass": 0.404,
+        "omniscience": 63.5
+      }
+    },
+    {
+      "id": "76942526-cc96-46b0-bc27-29561c53ed70",
+      "slug": "claude-fable-5-2-xhigh",
+      "name": "Claude Fable 5.2 (Xhigh, Default Fallback)",
+      "shortName": "Claude Fable 5.2 (xhigh)",
+      "releaseDate": "2026-11-09",
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 58.9850085111108,
+      "intelligenceIndexCost": {
+        "total": 12391.17669642907
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 16742300940,
+        "output": 147323021,
+        "answer": 47461677,
+        "reasoning": 99861344
+      },
+      "evaluations": {
+        "terminalBench40": 0.616161616161616,
+        "terminalBenchScience": 0.676190476190476,
+        "hleDiamond": 0.758,
+        "gdpPdfAllPass": 0.428,
+        "omniscience": 64.76666666666667
+      }
+    },
+    {
+      "id": "7d064a11-6e78-4030-b535-cdf940615041",
+      "slug": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5 (Max)",
+      "shortName": "Claude Haiku 5.5 (max)",
+      "releaseDate": "2026-10-07",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 34.0514162343535,
+      "intelligenceIndexCost": {
+        "total": 1440.8883241126591
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 16658996194,
+        "output": 304125171,
+        "answer": 43926673,
+        "reasoning": 260198498
+      },
+      "evaluations": {
+        "terminalBench40": 0.328282828282828,
+        "terminalBenchScience": 0.2,
+        "hleDiamond": 0.296,
+        "gdpPdfAllPass": 0.358,
+        "mlcrOverall": 0.35,
+        "omniscience": 12.3
+      }
+    },
+    {
+      "id": "20829974-af06-497e-9f42-77fb958d43b9",
+      "slug": "claude-haiku-5-5-high",
+      "name": "Claude Haiku 5.5 (High)",
+      "shortName": "Claude Haiku 5.5 (high)",
+      "releaseDate": "2026-10-07",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 26.2634377735964,
+      "intelligenceIndexCost": {
+        "total": 500.97035216864293
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 6440334023,
+        "output": 90562437,
+        "answer": 24743463,
+        "reasoning": 65818974
+      },
+      "evaluations": {
+        "terminalBench40": 0.217171717171717,
+        "terminalBenchScience": 0.1,
+        "hleDiamond": 0.237,
+        "gdpPdfAllPass": 0.296,
+        "mlcrOverall": 0.15,
+        "omniscience": 5.3
+      }
+    },
+    {
+      "id": "42908ae3-d3bd-4934-be19-fbff93d3fde8",
+      "slug": "claude-haiku-5-5-low",
+      "name": "Claude Haiku 5.5 (Low)",
+      "shortName": "Claude Haiku 5.5 (low)",
+      "releaseDate": "2026-10-07",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 17.1695616775473,
+      "intelligenceIndexCost": {
+        "total": 111.49400094034033
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1714474563,
+        "output": 29290029,
+        "answer": 11810561,
+        "reasoning": 17479468
+      },
+      "evaluations": {
+        "terminalBench40": 0.126262626262626,
+        "terminalBenchScience": 0.019047619047619,
+        "hleDiamond": 0.141,
+        "gdpPdfAllPass": 0.18,
+        "mlcrOverall": 0.122222222222222,
+        "omniscience": 2.1666666666666665
+      }
+    },
+    {
+      "id": "af26fff4-8120-41be-a5f0-86aaea023f20",
+      "slug": "claude-haiku-5-5-medium",
+      "name": "Claude Haiku 5.5 (Medium)",
+      "shortName": "Claude Haiku 5.5 (medium)",
+      "releaseDate": "2026-10-07",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 22.1049688065803,
+      "intelligenceIndexCost": {
+        "total": 273.4530990540825
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 3733555107,
+        "output": 52926758,
+        "answer": 17872169,
+        "reasoning": 35054589
+      },
+      "evaluations": {
+        "terminalBench40": 0.151515151515152,
+        "terminalBenchScience": 0.0714285714285714,
+        "hleDiamond": 0.168,
+        "gdpPdfAllPass": 0.228,
+        "mlcrOverall": 0.161111111111111,
+        "omniscience": 4.166666666666667
+      }
+    },
+    {
+      "id": "41b5bf5e-daf6-42d9-b8d1-60e340a3028d",
+      "slug": "claude-haiku-5-5-xhigh",
+      "name": "Claude Haiku 5.5 (Xhigh)",
+      "shortName": "Claude Haiku 5.5 (xhigh)",
+      "releaseDate": "2026-10-07",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 31.206458614232,
+      "intelligenceIndexCost": {
+        "total": 814.2390458109605
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 9990641764,
+        "output": 152470921,
+        "answer": 31378062,
+        "reasoning": 121092859
+      },
+      "evaluations": {
+        "terminalBench40": 0.292929292929293,
+        "terminalBenchScience": 0.180952380952381,
+        "hleDiamond": 0.288,
+        "gdpPdfAllPass": 0.336,
+        "mlcrOverall": 0.15,
+        "omniscience": 7.833333333333333
+      }
+    },
+    {
+      "id": "2f3c4dc9-a450-4303-8697-0237257cf08f",
+      "slug": "claude-opus-5-5",
+      "name": "Claude Opus 5.5 (Max, Default Fallback)",
+      "shortName": "Claude Opus 5.5 (max)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 55.1326026904028,
+      "intelligenceIndexCost": {
+        "total": 9364.863159660386
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 18128157802,
+        "output": 212191428,
+        "answer": 43999986,
+        "reasoning": 168191442
+      },
+      "evaluations": {
+        "terminalBench40": 0.595959595959596,
+        "terminalBenchScience": 0.59047619047619,
+        "hleDiamond": 0.679,
+        "gdpPdfAllPass": 0.394,
+        "mlcrOverall": 0.277777777777778,
+        "omniscience": 48.13333333333333
+      }
+    },
+    {
+      "id": "f314eade-2232-44bf-a3ab-9b326bc67de6",
+      "slug": "claude-opus-5-5-high",
+      "name": "Claude Opus 5.5 (High, Default Fallback)",
+      "shortName": "Claude Opus 5.5 (high)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 47.6419973115874,
+      "intelligenceIndexCost": {
+        "total": 2703.7084088191855
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 5107580886,
+        "output": 54299223,
+        "answer": 23106915,
+        "reasoning": 31192308
+      },
+      "evaluations": {
+        "terminalBench40": 0.565656565656566,
+        "terminalBenchScience": 0.49047619047619,
+        "hleDiamond": 0.556,
+        "gdpPdfAllPass": 0.38,
+        "mlcrOverall": 0.15,
+        "omniscience": 42.36666666666667
+      }
+    },
+    {
+      "id": "4416ca93-fde6-4b7b-abbc-3a6be109cc3d",
+      "slug": "claude-opus-5-5-low",
+      "name": "Claude Opus 5.5 (Low, Default Fallback)",
+      "shortName": "Claude Opus 5.5 (low)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 31.7665146569328,
+      "intelligenceIndexCost": {
+        "total": 785.7992309428158
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1116124859,
+        "output": 17150905,
+        "answer": 10632702,
+        "reasoning": 6518203
+      },
+      "evaluations": {
+        "terminalBench40": 0.313131313131313,
+        "terminalBenchScience": 0.242857142857143,
+        "hleDiamond": 0.417,
+        "gdpPdfAllPass": 0.328,
+        "mlcrOverall": 0.194444444444444,
+        "omniscience": 39.03333333333333
+      }
+    },
+    {
+      "id": "ea9e0da6-169f-43c6-92f5-730a10d6ff8d",
+      "slug": "claude-opus-5-5-medium",
+      "name": "Claude Opus 5.5 (Medium, Default Fallback)",
+      "shortName": "Claude Opus 5.5 (medium)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 44.7075793419515,
+      "intelligenceIndexCost": {
+        "total": 1909.4351671762365
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 3372670500,
+        "output": 39573192,
+        "answer": 18977983,
+        "reasoning": 20595209
+      },
+      "evaluations": {
+        "terminalBench40": 0.525252525252525,
+        "terminalBenchScience": 0.433333333333333,
+        "hleDiamond": 0.514,
+        "gdpPdfAllPass": 0.398,
+        "mlcrOverall": 0.222222222222222,
+        "omniscience": 39.766666666666666
+      }
+    },
+    {
+      "id": "df5bf99d-d228-4715-b41b-19ca86118777",
+      "slug": "claude-opus-5-5-xhigh",
+      "name": "Claude Opus 5.5 (Xhigh, Default Fallback)",
+      "shortName": "Claude Opus 5.5 (xhigh)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 53.5729037882185,
+      "intelligenceIndexCost": {
+        "total": 5019.271606142926
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 10269697756,
+        "output": 101064053,
+        "answer": 32735197,
+        "reasoning": 68328856
+      },
+      "evaluations": {
+        "terminalBench40": 0.595959595959596,
+        "terminalBenchScience": 0.619047619047619,
+        "hleDiamond": 0.64,
+        "gdpPdfAllPass": 0.418,
+        "mlcrOverall": 0.25,
+        "omniscience": 43.13333333333333
+      }
+    },
+    {
+      "id": "a2357475-4e83-47bf-91a7-bf69f9c24c90",
+      "slug": "claude-opus-5-6",
+      "name": "Claude Opus 5.6 (Max, Default Fallback)",
+      "shortName": "Claude Opus 5.6 (max)",
+      "releaseDate": "2026-12-21",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 64.8220829086377,
+      "intelligenceIndexCost": {
+        "total": 7844.127749076866
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 14644480931,
+        "output": 154181358,
+        "answer": 53848159,
+        "reasoning": 100333199
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.776190476190476,
+        "hleDiamond": 0.759,
+        "gdpPdfAllPass": 0.42,
+        "mlcrOverall": 0.588888888888889,
+        "omniscience": 68.83333333333333
+      }
+    },
+    {
+      "id": "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
+      "slug": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+      "shortName": "Claude Sonnet 5.5 (max)",
+      "releaseDate": "2026-09-28",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 51.9579804656421,
+      "intelligenceIndexCost": {
+        "total": 8676.137961080585
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 36199028858,
+        "output": 338349416,
+        "answer": 65582569,
+        "reasoning": 272766847
+      },
+      "evaluations": {
+        "terminalBench40": 0.636363636363636,
+        "terminalBenchScience": 0.533333333333333,
+        "hleDiamond": 0.533,
+        "gdpPdfAllPass": 0.44,
+        "mlcrOverall": 0.416666666666667,
+        "omniscience": 30.466666666666665
+      }
+    },
+    {
+      "id": "268525e2-f873-4178-bc07-e6a0ee1f002d",
+      "slug": "claude-sonnet-5-5-high",
+      "name": "Claude Sonnet 5.5 (High, Default Fallback)",
+      "shortName": "Claude Sonnet 5.5 (high)",
+      "releaseDate": "2026-09-28",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 37.6668881691849,
+      "intelligenceIndexCost": {
+        "total": 1272.6228000849794
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 4274403135,
+        "output": 54781474,
+        "answer": 21710096,
+        "reasoning": 33071378
+      },
+      "evaluations": {
+        "terminalBench40": 0.439393939393939,
+        "terminalBenchScience": 0.342857142857143,
+        "hleDiamond": 0.338,
+        "gdpPdfAllPass": 0.348,
+        "mlcrOverall": 0.188888888888889,
+        "omniscience": 18.733333333333334
+      }
+    },
+    {
+      "id": "bbc2ffea-cf6b-43be-8c41-1769347e234d",
+      "slug": "claude-sonnet-5-5-low",
+      "name": "Claude Sonnet 5.5 (Low, Default Fallback)",
+      "shortName": "Claude Sonnet 5.5 (low)",
+      "releaseDate": "2026-09-28",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 23.0915454560917,
+      "intelligenceIndexCost": {
+        "total": 413.96945861773384
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1130796818,
+        "output": 18772718,
+        "answer": 11588391,
+        "reasoning": 7184327
+      },
+      "evaluations": {
+        "terminalBench40": 0.207070707070707,
+        "terminalBenchScience": 0.104761904761905,
+        "hleDiamond": 0.206,
+        "gdpPdfAllPass": 0.252,
+        "mlcrOverall": 0.194444444444444,
+        "omniscience": 20.266666666666666
+      }
+    },
+    {
+      "id": "042e8a37-fcd0-40f4-8f41-99215fb68eda",
+      "slug": "claude-sonnet-5-5-medium",
+      "name": "Claude Sonnet 5.5 (Medium, Default Fallback)",
+      "shortName": "Claude Sonnet 5.5 (medium)",
+      "releaseDate": "2026-09-28",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 27.8701246680907,
+      "intelligenceIndexCost": {
+        "total": 607.4554452593131
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1774005608,
+        "output": 27250824,
+        "answer": 14563918,
+        "reasoning": 12686906
+      },
+      "evaluations": {
+        "terminalBench40": 0.297979797979798,
+        "terminalBenchScience": 0.161904761904762,
+        "hleDiamond": 0.238,
+        "gdpPdfAllPass": 0.276,
+        "mlcrOverall": 0.177777777777778,
+        "omniscience": 18.633333333333333
+      }
+    },
+    {
+      "id": "975aeaef-50bd-4a65-9c73-f1015adcd4d4",
+      "slug": "claude-sonnet-5-5-xhigh",
+      "name": "Claude Sonnet 5.5 (Xhigh, Default Fallback)",
+      "shortName": "Claude Sonnet 5.5 (xhigh)",
+      "releaseDate": "2026-09-28",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 46.3952173084171,
+      "intelligenceIndexCost": {
+        "total": 3141.507322441991
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 13089145873,
+        "output": 115961788,
+        "answer": 35009899,
+        "reasoning": 80951889
+      },
+      "evaluations": {
+        "terminalBench40": 0.570707070707071,
+        "terminalBenchScience": 0.523809523809524,
+        "hleDiamond": 0.441,
+        "gdpPdfAllPass": 0.416,
+        "mlcrOverall": 0.205555555555556,
+        "omniscience": 20.6
+      }
+    },
+    {
+      "id": "33fa44c1-6be4-4eb6-9543-bca3a6f6a132",
+      "slug": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6 (Max, Default Fallback)",
+      "shortName": "Claude Sonnet 5.6 (max)",
+      "releaseDate": "2026-12-21",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 59.1400012794192,
+      "intelligenceIndexCost": {
+        "total": 4953.5822102687
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 21670012085,
+        "output": 158474509,
+        "answer": 50769118,
+        "reasoning": 107705391
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.704761904761905,
+        "hleDiamond": 0.657,
+        "gdpPdfAllPass": 0.392,
+        "mlcrOverall": 0.477777777777778,
+        "omniscience": 61.766666666666666
+      }
+    },
+    {
+      "id": "80ecf181-9035-4955-b4b1-5fe885ebeb1d",
+      "slug": "deepseek-v4-1-flash",
+      "name": "DeepSeek V4.1 Flash 1214 (Max)",
+      "shortName": "DeepSeek V4.1 Flash 1214 (max)",
+      "releaseDate": "2026-12-14",
+      "price1mInputTokens": 0.3,
+      "price1mOutputTokens": 1.2,
+      "cacheHitPrice": 0.006,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 37.669652716048,
+      "intelligenceIndexCost": {
+        "total": 608.8820502528109
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 27410680218,
+        "output": 177885299,
+        "answer": 43851187,
+        "reasoning": 134034112
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.304761904761905,
+        "hleDiamond": 0.331,
+        "gdpPdfAllPass": 0.388,
+        "mlcrOverall": 0.322222222222222,
+        "omniscience": -0.5333333333333333
+      }
+    },
+    {
+      "id": "f151fd0b-2139-40cf-a3ec-995e8cedc592",
+      "slug": "deepseek-v4-1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017 (Max)",
+      "shortName": "DeepSeek V4.1 Flash 1017 (max)",
+      "releaseDate": "2026-10-17",
+      "price1mInputTokens": 0.3,
+      "price1mOutputTokens": 1.2,
+      "cacheHitPrice": 0.006,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 31.2285995998336,
+      "intelligenceIndexCost": {
+        "total": 478.3721390513509
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 20289785391,
+        "output": 152289702,
+        "answer": 36942135,
+        "reasoning": 115347567
+      },
+      "evaluations": {
+        "terminalBench40": 0.338383838383838,
+        "terminalBenchScience": 0.128571428571429,
+        "hleDiamond": 0.253,
+        "gdpPdfAllPass": 0.346,
+        "mlcrOverall": 0.266666666666667,
+        "omniscience": 0.9
+      }
+    },
+    {
+      "id": "909ed0ba-bcc5-4f38-8162-08a4e187a772",
+      "slug": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon (High)",
+      "shortName": "Gemini 4 Carbon (high)",
+      "releaseDate": "2026-10-28",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 55.1224907887534,
+      "intelligenceIndexCost": {
+        "total": 7869.04884929377
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 8165913576,
+        "output": 183974178,
+        "answer": 37534887,
+        "reasoning": 146439291
+      },
+      "evaluations": {
+        "terminalBench40": 0.651515151515151,
+        "terminalBenchScience": 0.647619047619048,
+        "hleDiamond": 0.691,
+        "gdpPdfAllPass": 0.412,
+        "mlcrOverall": 0.194444444444444,
+        "omniscience": 53.5
+      }
+    },
+    {
+      "id": "b3866703-a9f7-4ea2-8f3f-b361c90aaf0e",
+      "slug": "gemini-4-carbon-low",
+      "name": "Gemini 4 Carbon (Low)",
+      "shortName": "Gemini 4 Carbon (low)",
+      "releaseDate": "2026-10-28",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 50.217171956498,
+      "intelligenceIndexCost": {
+        "total": 5763.624953617818
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 8697801075,
+        "output": 81056780,
+        "answer": 58553597,
+        "reasoning": 22503183
+      },
+      "evaluations": {
+        "terminalBench40": 0.626262626262626,
+        "terminalBenchScience": 0.619047619047619,
+        "hleDiamond": 0.619,
+        "gdpPdfAllPass": 0.434,
+        "mlcrOverall": 0.188888888888889,
+        "omniscience": 39.2
+      }
+    },
+    {
+      "id": "0d3eaafd-54ed-4f78-bdd7-05a2db883986",
+      "slug": "gemini-4-carbon-medium",
+      "name": "Gemini 4 Carbon (Medium)",
+      "shortName": "Gemini 4 Carbon (medium)",
+      "releaseDate": "2026-10-28",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 53.3946535244072,
+      "intelligenceIndexCost": {
+        "total": 5582.572525928034
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 6860193810,
+        "output": 107613860,
+        "answer": 34313501,
+        "reasoning": 73300359
+      },
+      "evaluations": {
+        "terminalBench40": 0.606060606060606,
+        "terminalBenchScience": 0.623809523809524,
+        "hleDiamond": 0.674,
+        "gdpPdfAllPass": 0.38,
+        "mlcrOverall": 0.183333333333333,
+        "omniscience": 46.766666666666666
+      }
+    },
+    {
+      "id": "dad0e3b1-e3e7-477a-99f9-c14457a91114",
+      "slug": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen (Xhigh)",
+      "shortName": "Gemini 4 Hydrogen (xhigh)",
+      "releaseDate": "2026-11-12",
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "cacheHitPrice": 0.075,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 49.9286098794641,
+      "intelligenceIndexCost": {
+        "total": 3988.16875528065
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 12502544848,
+        "output": 285177358,
+        "answer": 43698434,
+        "reasoning": 241478924
+      },
+      "evaluations": {
+        "terminalBench40": 0.535353535353535,
+        "terminalBenchScience": 0.495238095238095,
+        "hleDiamond": 0.588,
+        "gdpPdfAllPass": 0.38,
+        "mlcrOverall": 0.211111111111111,
+        "omniscience": 46.266666666666666
+      }
+    },
+    {
+      "id": "dae0262d-26a4-44d1-925a-6f2731cbda6a",
+      "slug": "gemini-4-hydrogen-high",
+      "name": "Gemini 4 Hydrogen (High)",
+      "shortName": "Gemini 4 Hydrogen (high)",
+      "releaseDate": "2026-11-12",
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "cacheHitPrice": 0.075,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 46.772830123134,
+      "intelligenceIndexCost": {
+        "total": 1749.3826421295003
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 5914112659,
+        "output": 103476226,
+        "answer": 28272406,
+        "reasoning": 75203820
+      },
+      "evaluations": {
+        "terminalBench40": 0.54040404040404,
+        "terminalBenchScience": 0.414285714285714,
+        "hleDiamond": 0.549,
+        "gdpPdfAllPass": 0.418,
+        "mlcrOverall": 0.272222222222222,
+        "omniscience": 43.666666666666664
+      }
+    },
+    {
+      "id": "88c68c50-03c1-458a-9292-bd398c27adc5",
+      "slug": "gemini-4-hydrogen-low",
+      "name": "Gemini 4 Hydrogen (Low)",
+      "shortName": "Gemini 4 Hydrogen (low)",
+      "releaseDate": "2026-11-12",
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "cacheHitPrice": 0.075,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 22.0302924315659,
+      "intelligenceIndexCost": {
+        "total": 306.53462810354097
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 550727010,
+        "output": 15080808,
+        "answer": 6722968,
+        "reasoning": 8357840
+      },
+      "evaluations": {
+        "terminalBench40": 0.0656565656565657,
+        "terminalBenchScience": 0.0238095238095238,
+        "hleDiamond": 0.322,
+        "gdpPdfAllPass": 0.32,
+        "mlcrOverall": 0.222222222222222,
+        "omniscience": 36.1
+      }
+    },
+    {
+      "id": "f0537484-af30-4a8a-bf34-368c552e5cfd",
+      "slug": "gemini-4-hydrogen-medium",
+      "name": "Gemini 4 Hydrogen (Medium)",
+      "shortName": "Gemini 4 Hydrogen (medium)",
+      "releaseDate": "2026-11-12",
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "cacheHitPrice": 0.075,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 35.9804283726483,
+      "intelligenceIndexCost": {
+        "total": 732.6323650806
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 2155499020,
+        "output": 48235731,
+        "answer": 14672400,
+        "reasoning": 33563331
+      },
+      "evaluations": {
+        "terminalBench40": 0.292929292929293,
+        "terminalBenchScience": 0.152380952380952,
+        "hleDiamond": 0.477,
+        "gdpPdfAllPass": 0.418,
+        "mlcrOverall": 0.2,
+        "omniscience": 41.9
+      }
+    },
+    {
+      "id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
+      "slug": "gemini-4-neon",
+      "name": "Gemini 4 Neon (Xhigh)",
+      "shortName": "Gemini 4 Neon (xhigh)",
+      "releaseDate": "2026-11-18",
+      "price1mInputTokens": 3,
+      "price1mOutputTokens": 15,
+      "cacheHitPrice": 0.15,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 59.1047350754494,
+      "intelligenceIndexCost": {
+        "total": 7688.962866168487
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 8998611435,
+        "output": 266496003,
+        "answer": 46892597,
+        "reasoning": 219603406
+      },
+      "evaluations": {
+        "terminalBench40": 0.636363636363636,
+        "terminalBenchScience": 0.7,
+        "hleDiamond": 0.713,
+        "gdpPdfAllPass": 0.41,
+        "mlcrOverall": 0.316666666666667,
+        "omniscience": 54.766666666666666
+      }
+    },
+    {
+      "id": "9b696f5b-b5d2-4b1f-9ed5-7c1446ec8421",
+      "slug": "gemini-4-neon-high",
+      "name": "Gemini 4 Neon (High)",
+      "shortName": "Gemini 4 Neon (high)",
+      "releaseDate": "2026-11-18",
+      "price1mInputTokens": 3,
+      "price1mOutputTokens": 15,
+      "cacheHitPrice": 0.15,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 56.8318463351923,
+      "intelligenceIndexCost": {
+        "total": 3604.170904988584
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 4818210854,
+        "output": 114093183,
+        "answer": 33898714,
+        "reasoning": 80194469
+      },
+      "evaluations": {
+        "terminalBench40": 0.616161616161616,
+        "terminalBenchScience": 0.657142857142857,
+        "hleDiamond": 0.684,
+        "gdpPdfAllPass": 0.42,
+        "mlcrOverall": 0.288888888888889,
+        "omniscience": 53.766666666666666
+      }
+    },
+    {
+      "id": "09fea5f5-7217-452d-b693-fcca01e07bdf",
+      "slug": "gemini-4-neon-low",
+      "name": "Gemini 4 Neon (Low)",
+      "shortName": "Gemini 4 Neon (low)",
+      "releaseDate": "2026-11-18",
+      "price1mInputTokens": 3,
+      "price1mOutputTokens": 15,
+      "cacheHitPrice": 0.15,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 38.7964784032115,
+      "intelligenceIndexCost": {
+        "total": 767.4943738775896
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 715803887,
+        "output": 22967140,
+        "answer": 10593456,
+        "reasoning": 12373684
+      },
+      "evaluations": {
+        "terminalBench40": 0.328282828282828,
+        "terminalBenchScience": 0.271428571428571,
+        "hleDiamond": 0.542,
+        "gdpPdfAllPass": 0.436,
+        "mlcrOverall": 0.261111111111111,
+        "omniscience": 48.5
+      }
+    },
+    {
+      "id": "2ba1a8f6-e052-4a33-b178-4db1e86157e4",
+      "slug": "gemini-4-neon-medium",
+      "name": "Gemini 4 Neon (Medium)",
+      "shortName": "Gemini 4 Neon (medium)",
+      "releaseDate": "2026-11-18",
+      "price1mInputTokens": 3,
+      "price1mOutputTokens": 15,
+      "cacheHitPrice": 0.15,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 50.5078511325897,
+      "intelligenceIndexCost": {
+        "total": 1710.9901583021815
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 2154297560,
+        "output": 56075480,
+        "answer": 20292314,
+        "reasoning": 35783166
+      },
+      "evaluations": {
+        "terminalBench40": 0.545454545454545,
+        "terminalBenchScience": 0.547619047619048,
+        "hleDiamond": 0.636,
+        "gdpPdfAllPass": 0.432,
+        "mlcrOverall": 0.305555555555556,
+        "omniscience": 51.1
+      }
+    },
+    {
+      "id": "ea1d8234-bcd1-4106-98dd-e0cc5570011d",
+      "slug": "gemini-helium",
+      "name": "Gemini Helium (Xhigh)",
+      "shortName": "Gemini Helium (xhigh)",
+      "releaseDate": "2026-12-18",
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "cacheHitPrice": 0.075,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 54.7610961734445,
+      "intelligenceIndexCost": {
+        "total": 4271.673848249926
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 10000901756,
+        "output": 309533384,
+        "answer": 51629056,
+        "reasoning": 257904328
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.59047619047619,
+        "hleDiamond": 0.647,
+        "gdpPdfAllPass": 0.374,
+        "omniscience": 47.96666666666667
+      }
+    },
+    {
+      "id": "fb2872e1-cd16-4f4d-8ef1-fcd7682ec0b5",
+      "slug": "glm-5-4",
+      "name": "GLM-5.4 (Max)",
+      "shortName": "GLM-5.4 (max)",
+      "releaseDate": "2026-12-02",
+      "price1mInputTokens": 1.4,
+      "price1mOutputTokens": 4.4,
+      "cacheHitPrice": 0.26,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 37.1729820912623,
+      "intelligenceIndexCost": {
+        "total": 4051.542053562044
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 13055132174,
+        "output": 97894457,
+        "answer": 23935982,
+        "reasoning": 73958475
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.247619047619048,
+        "hleDiamond": 0.369,
+        "gdpPdfAllPass": 0.428,
+        "mlcrOverall": 0.205555555555556,
+        "omniscience": 17.2
+      }
+    },
+    {
+      "id": "b0c462cf-f2d0-4126-9434-28db9502219f",
+      "slug": "gpt-6-1-terra",
+      "name": "GPT-6.1 Terra (Max)",
+      "shortName": "GPT-6.1 Terra (max)",
+      "releaseDate": "2026-10-26",
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "cacheHitPrice": 0.05,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 46.9858536044553,
+      "intelligenceIndexCost": {
+        "total": 932.5418145229823
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 5924147854,
+        "output": 94177085,
+        "answer": 15953840,
+        "reasoning": 78223245
+      },
+      "evaluations": {
+        "terminalBench40": 0.555555555555556,
+        "terminalBenchScience": 0.576190476190476,
+        "hleDiamond": 0.473,
+        "gdpPdfAllPass": 0.426,
+        "mlcrOverall": 0.305555555555556,
+        "omniscience": 29.566666666666666
+      }
+    },
+    {
+      "id": "ea3e1f50-f62d-41d2-849a-9af0413e4d37",
+      "slug": "gpt-6-1-terra-high",
+      "name": "GPT-6.1 Terra (High)",
+      "shortName": "GPT-6.1 Terra (high)",
+      "releaseDate": "2026-10-26",
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "cacheHitPrice": 0.05,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 37.9312786790921,
+      "intelligenceIndexCost": {
+        "total": 228.90029237428197
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1449363191,
+        "output": 18083949,
+        "answer": 7861529,
+        "reasoning": 10222420
+      },
+      "evaluations": {
+        "terminalBench40": 0.419191919191919,
+        "terminalBenchScience": 0.333333333333333,
+        "hleDiamond": 0.354,
+        "gdpPdfAllPass": 0.42,
+        "omniscience": 27.766666666666666
+      }
+    },
+    {
+      "id": "c955b262-a17f-4f1a-b097-6860b866295b",
+      "slug": "gpt-6-1-terra-low",
+      "name": "GPT-6.1 Terra (Low)",
+      "shortName": "GPT-6.1 Terra (low)",
+      "releaseDate": "2026-10-26",
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "cacheHitPrice": 0.05,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 25.0242179884643,
+      "intelligenceIndexCost": {
+        "total": 62.583230090974205
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 273386537,
+        "output": 4735079,
+        "answer": 3280544,
+        "reasoning": 1454535
+      },
+      "evaluations": {
+        "terminalBench40": 0.151515151515152,
+        "terminalBenchScience": 0.0761904761904762,
+        "hleDiamond": 0.249,
+        "gdpPdfAllPass": 0.37,
+        "omniscience": 22.933333333333334
+      }
+    },
+    {
+      "id": "c441e158-a87d-4116-911b-93325e4b4f1c",
+      "slug": "gpt-6-1-terra-medium",
+      "name": "GPT-6.1 Terra (Medium)",
+      "shortName": "GPT-6.1 Terra (medium)",
+      "releaseDate": "2026-10-26",
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "cacheHitPrice": 0.05,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 33.6983098706993,
+      "intelligenceIndexCost": {
+        "total": 148.52455213164012
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 880093330,
+        "output": 11321953,
+        "answer": 6065899,
+        "reasoning": 5256054
+      },
+      "evaluations": {
+        "terminalBench40": 0.323232323232323,
+        "terminalBenchScience": 0.247619047619048,
+        "hleDiamond": 0.313,
+        "gdpPdfAllPass": 0.418,
+        "omniscience": 26.6
+      }
+    },
+    {
+      "id": "0d3c777f-6817-42d7-9bb9-223314bc5a57",
+      "slug": "gpt-6-1-terra-non-reasoning",
+      "name": "GPT-6.1 Terra (Non-reasoning)",
+      "shortName": "GPT-6.1 Terra (non-reasoning)",
+      "releaseDate": "2026-10-26",
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "cacheHitPrice": 0.05,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 28.2089352768765,
+      "intelligenceIndexCost": {
+        "total": 179.68139959523603
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1602466010,
+        "output": 7932390,
+        "answer": 7932390,
+        "reasoning": 0
+      },
+      "evaluations": {
+        "terminalBench40": 0.267676767676768,
+        "terminalBenchScience": 0.242857142857143,
+        "hleDiamond": 0.145,
+        "gdpPdfAllPass": 0.378,
+        "omniscience": -4.966666666666667
+      }
+    },
+    {
+      "id": "e8d443ba-8aca-4830-a186-ae869bb9c6fe",
+      "slug": "gpt-6-1-terra-xhigh",
+      "name": "GPT-6.1 Terra (Xhigh)",
+      "shortName": "GPT-6.1 Terra (xhigh)",
+      "releaseDate": "2026-10-26",
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "cacheHitPrice": 0.05,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 41.0686596540158,
+      "intelligenceIndexCost": {
+        "total": 356.48435003818804
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 2210592529,
+        "output": 31455973,
+        "answer": 9890694,
+        "reasoning": 21565279
+      },
+      "evaluations": {
+        "terminalBench40": 0.464646464646465,
+        "terminalBenchScience": 0.419047619047619,
+        "hleDiamond": 0.423,
+        "gdpPdfAllPass": 0.41,
+        "omniscience": 28.933333333333334
+      }
+    },
+    {
+      "id": "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4",
+      "slug": "gpt-6-2-sol",
+      "name": "GPT-6.2 Sol (Max)",
+      "shortName": "GPT-6.2 Sol (max)",
+      "releaseDate": "2026-11-17",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 53.8089402758824,
+      "intelligenceIndexCost": {
+        "total": 1014.3907188843224
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 2224484394,
+        "output": 57329000,
+        "answer": 13822323,
+        "reasoning": 43506677
+      },
+      "evaluations": {
+        "terminalBench40": 0.601010101010101,
+        "terminalBenchScience": 0.676190476190476,
+        "hleDiamond": 0.64,
+        "gdpPdfAllPass": 0.448,
+        "mlcrOverall": 0.372222222222222,
+        "omniscience": 40.36666666666667
+      }
+    },
+    {
+      "id": "cd85e412-c43f-4535-bf8e-5ba113d97ca3",
+      "slug": "gpt-6-2-sol-high",
+      "name": "GPT-6.2 Sol (High)",
+      "shortName": "GPT-6.2 Sol (high)",
+      "releaseDate": "2026-11-17",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 51.0594778465979,
+      "intelligenceIndexCost": {
+        "total": 466.8128868393526
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1231437752,
+        "output": 20428260,
+        "answer": 9814296,
+        "reasoning": 10613964
+      },
+      "evaluations": {
+        "terminalBench40": 0.585858585858586,
+        "terminalBenchScience": 0.676190476190476,
+        "hleDiamond": 0.583,
+        "gdpPdfAllPass": 0.428,
+        "mlcrOverall": 0.338888888888889,
+        "omniscience": 38.3
+      }
+    },
+    {
+      "id": "a77965fb-2117-4e2c-bd8b-80b5579a7e7e",
+      "slug": "gpt-6-2-sol-low",
+      "name": "GPT-6.2 Sol (Low)",
+      "shortName": "GPT-6.2 Sol (low)",
+      "releaseDate": "2026-11-17",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 35.9125644548588,
+      "intelligenceIndexCost": {
+        "total": 150.11228248518532
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 394618314,
+        "output": 5585534,
+        "answer": 4407468,
+        "reasoning": 1178066
+      },
+      "evaluations": {
+        "terminalBench40": 0.378787878787879,
+        "terminalBenchScience": 0.371428571428571,
+        "hleDiamond": 0.345,
+        "gdpPdfAllPass": 0.4,
+        "mlcrOverall": 0.322222222222222,
+        "omniscience": 24.766666666666666
+      }
+    },
+    {
+      "id": "82b37079-56d9-4451-8a1a-22b0a921f4f8",
+      "slug": "gpt-6-2-sol-medium",
+      "name": "GPT-6.2 Sol (Medium)",
+      "shortName": "GPT-6.2 Sol (medium)",
+      "releaseDate": "2026-11-17",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 47.8942122420326,
+      "intelligenceIndexCost": {
+        "total": 324.08264103382675
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 907160262,
+        "output": 12641272,
+        "answer": 7808223,
+        "reasoning": 4833049
+      },
+      "evaluations": {
+        "terminalBench40": 0.560606060606061,
+        "terminalBenchScience": 0.604761904761905,
+        "hleDiamond": 0.507,
+        "gdpPdfAllPass": 0.412,
+        "mlcrOverall": 0.316666666666667,
+        "omniscience": 34.2
+      }
+    },
+    {
+      "id": "27c326a6-ec9b-415f-a29e-b1f4927484dc",
+      "slug": "gpt-6-2-sol-xhigh",
+      "name": "GPT-6.2 Sol (Xhigh)",
+      "shortName": "GPT-6.2 Sol (xhigh)",
+      "releaseDate": "2026-11-17",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.1,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 51.7941421673906,
+      "intelligenceIndexCost": {
+        "total": 598.0860183426214
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1386311642,
+        "output": 30158168,
+        "answer": 10710119,
+        "reasoning": 19448049
+      },
+      "evaluations": {
+        "terminalBench40": 0.560606060606061,
+        "terminalBenchScience": 0.666666666666667,
+        "hleDiamond": 0.618,
+        "gdpPdfAllPass": 0.452,
+        "mlcrOverall": 0.35,
+        "omniscience": 38.6
+      }
+    },
+    {
+      "id": "1bb40beb-8574-4b7a-94ed-501ebca201d2",
+      "slug": "gpt-6-3-astra",
+      "name": "GPT-6.3 Astra (Max)",
+      "shortName": "GPT-6.3 Astra (max)",
+      "releaseDate": "2026-12-11",
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "cacheHitPrice": 0.4,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 61.4582919833131,
+      "intelligenceIndexCost": {
+        "total": 6134.966422399921
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 5242700700,
+        "output": 62133623,
+        "answer": 16451134,
+        "reasoning": 45682489
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.828571428571429,
+        "hleDiamond": 0.739,
+        "gdpPdfAllPass": 0.476,
+        "mlcrOverall": 0.411111111111111,
+        "omniscience": 43.2
+      }
+    },
+    {
+      "id": "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
+      "slug": "gpt-6-luna",
+      "name": "GPT-6 Luna (Max)",
+      "shortName": "GPT-6 Luna (max)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 24.3862418614957,
+      "intelligenceIndexCost": {
+        "total": 180.51368735555894
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 7185494371,
+        "output": 98769484,
+        "answer": 14474800,
+        "reasoning": 84294684
+      },
+      "evaluations": {
+        "terminalBench40": 0.126262626262626,
+        "terminalBenchScience": 0.0857142857142857,
+        "hleDiamond": 0.222,
+        "gdpPdfAllPass": 0.394,
+        "mlcrOverall": 0.261111111111111,
+        "omniscience": -8.266666666666667
+      }
+    },
+    {
+      "id": "7d1229bc-deea-4717-ba5b-f59a35d991e3",
+      "slug": "gpt-6-luna-high",
+      "name": "GPT-6 Luna (High)",
+      "shortName": "GPT-6 Luna (high)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 18.7714935364878,
+      "intelligenceIndexCost": {
+        "total": 68.08115462574173
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 3288322727,
+        "output": 35720288,
+        "answer": 9613584,
+        "reasoning": 26106704
+      },
+      "evaluations": {
+        "terminalBench40": 0.0454545454545455,
+        "terminalBenchScience": 0.0285714285714286,
+        "hleDiamond": 0.156,
+        "gdpPdfAllPass": 0.298,
+        "mlcrOverall": 0.194444444444444,
+        "omniscience": -12.8
+      }
+    },
+    {
+      "id": "bf9708d8-933d-44f6-affa-b696a7a650c9",
+      "slug": "gpt-6-luna-low",
+      "name": "GPT-6 Luna (Low)",
+      "shortName": "GPT-6 Luna (low)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 8.92492523894711,
+      "intelligenceIndexCost": {
+        "total": 4.706495805248984
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 115659705,
+        "output": 4250877,
+        "answer": 2126104,
+        "reasoning": 2124773
+      },
+      "evaluations": {
+        "terminalBench40": 0,
+        "terminalBenchScience": 0.00952380952380952,
+        "hleDiamond": 0.102,
+        "gdpPdfAllPass": 0.112,
+        "mlcrOverall": 0.188888888888889,
+        "omniscience": -18.1
+      }
+    },
+    {
+      "id": "36667da0-9222-4967-adbb-f7efa15ad213",
+      "slug": "gpt-6-luna-medium",
+      "name": "GPT-6 Luna (Medium)",
+      "shortName": "GPT-6 Luna (medium)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 16.2768997184439,
+      "intelligenceIndexCost": {
+        "total": 35.13002257284512
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 1710472862,
+        "output": 20159219,
+        "answer": 6993743,
+        "reasoning": 13165476
+      },
+      "evaluations": {
+        "terminalBench40": 0.0252525252525253,
+        "terminalBenchScience": 0.0142857142857143,
+        "hleDiamond": 0.151,
+        "gdpPdfAllPass": 0.266,
+        "mlcrOverall": 0.183333333333333,
+        "omniscience": -13.566666666666666
+      }
+    },
+    {
+      "id": "63cb48ea-0b0c-4e07-8ded-6d28dec4fa28",
+      "slug": "gpt-6-luna-non-reasoning",
+      "name": "GPT-6 Luna (Non-reasoning)",
+      "shortName": "GPT-6 Luna (non-reasoning)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 8.99641589286335,
+      "intelligenceIndexCost": {
+        "total": 91.58346847159433
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 5366641280,
+        "output": 8903634,
+        "answer": 8903634,
+        "reasoning": 0
+      },
+      "evaluations": {
+        "terminalBench40": 0.0151515151515152,
+        "terminalBenchScience": 0.00952380952380952,
+        "hleDiamond": 0.063,
+        "gdpPdfAllPass": 0.074,
+        "mlcrOverall": 0.15,
+        "omniscience": -25.8
+      }
+    },
+    {
+      "id": "19813eb2-460a-475c-af65-810bb8660fec",
+      "slug": "gpt-6-luna-xhigh",
+      "name": "GPT-6 Luna (Xhigh)",
+      "shortName": "GPT-6 Luna (xhigh)",
+      "releaseDate": "2026-09-22",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 20.5705904258077,
+      "intelligenceIndexCost": {
+        "total": 102.55339109534698
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 4661780280,
+        "output": 50090591,
+        "answer": 11199011,
+        "reasoning": 38891580
+      },
+      "evaluations": {
+        "terminalBench40": 0.0808080808080808,
+        "terminalBenchScience": 0.0523809523809524,
+        "hleDiamond": 0.189,
+        "gdpPdfAllPass": 0.352,
+        "mlcrOverall": 0.205555555555556,
+        "omniscience": -12.966666666666667
+      }
+    },
+    {
+      "id": "59627802-1546-422c-9a65-65b61c022d36",
+      "slug": "grok-4-7",
+      "name": "Grok 4.7 (Xhigh)",
+      "shortName": "Grok 4.7 (xhigh)",
+      "releaseDate": "2026-09-21",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 6,
+      "cacheHitPrice": 0.5,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 34.0058304066585,
+      "intelligenceIndexCost": {
+        "total": 9627.848841319508
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 7870302590,
+        "output": 140307488,
+        "answer": 27085380,
+        "reasoning": 113222108
+      },
+      "evaluations": {
+        "terminalBench40": 0.257575757575758,
+        "terminalBenchScience": 0.114285714285714,
+        "hleDiamond": 0.232,
+        "gdpPdfAllPass": 0.452,
+        "mlcrOverall": 0.2,
+        "omniscience": 31.233333333333334
+      }
+    },
+    {
+      "id": "272f5f03-aea9-4675-a244-2b753b618cdf",
+      "slug": "grok-4-7-high",
+      "name": "Grok 4.7 (High)",
+      "shortName": "Grok 4.7 (high)",
+      "releaseDate": "2026-09-21",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 6,
+      "cacheHitPrice": 0.5,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 33.307066149745,
+      "intelligenceIndexCost": {
+        "total": 7253.295147507898
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 6204106663,
+        "output": 115600880,
+        "answer": 23795349,
+        "reasoning": 91805531
+      },
+      "evaluations": {
+        "terminalBench40": 0.247474747474747,
+        "terminalBenchScience": 0.0952380952380952,
+        "hleDiamond": 0.236,
+        "gdpPdfAllPass": 0.452,
+        "mlcrOverall": 0.188888888888889,
+        "omniscience": 30
+      }
+    },
+    {
+      "id": "208c16f0-8c5b-4524-ac8a-ac74c02e80a9",
+      "slug": "grok-4-7-low",
+      "name": "Grok 4.7 (Low)",
+      "shortName": "Grok 4.7 (low)",
+      "releaseDate": "2026-09-21",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 6,
+      "cacheHitPrice": 0.5,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 27.8133482552854,
+      "intelligenceIndexCost": {
+        "total": 2685.8234278382806
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 2968556795,
+        "output": 49073798,
+        "answer": 15919389,
+        "reasoning": 33154409
+      },
+      "evaluations": {
+        "terminalBench40": 0.161616161616162,
+        "terminalBenchScience": 0.0476190476190476,
+        "hleDiamond": 0.185,
+        "gdpPdfAllPass": 0.422,
+        "mlcrOverall": 0.211111111111111,
+        "omniscience": 27.4
+      }
+    },
+    {
+      "id": "e2ed7885-d46b-4da7-a873-f12f88af0081",
+      "slug": "inkling-2-small",
+      "name": "Inkling 2 Small",
+      "shortName": "Inkling 2 Small",
+      "releaseDate": "2026-11-05",
+      "price1mInputTokens": 0.3,
+      "price1mOutputTokens": 1,
+      "cacheHitPrice": 0.03,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 27.7608015824852,
+      "intelligenceIndexCost": {
+        "total": 871.3632164789
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 19817264639,
+        "output": 172483466,
+        "answer": 55614362,
+        "reasoning": 116869104
+      },
+      "evaluations": {
+        "terminalBench40": 0.131313131313131,
+        "terminalBenchScience": 0.0571428571428571,
+        "hleDiamond": 0.287,
+        "gdpPdfAllPass": 0.35,
+        "mlcrOverall": 0.205555555555556,
+        "omniscience": 16.1
+      }
+    },
+    {
+      "id": "665c67ca-09eb-48f0-a7a3-0096e1d5de51",
+      "slug": "kimi-k3-1-pro",
+      "name": "Kimi K3.1 Pro (Max)",
+      "shortName": "Kimi K3.1 Pro (max)",
+      "releaseDate": "2026-10-23",
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 43.0565261944611,
+      "intelligenceIndexCost": {
+        "total": 3188.7199016308186
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 8142653923,
+        "output": 97761714,
+        "answer": 22254155,
+        "reasoning": 75507559
+      },
+      "evaluations": {
+        "terminalBench40": 0.671717171717172,
+        "terminalBenchScience": 0.342857142857143,
+        "hleDiamond": 0.373,
+        "gdpPdfAllPass": 0.506,
+        "mlcrOverall": 0.383333333333333,
+        "omniscience": 29.866666666666667
+      }
+    },
+    {
+      "id": "24d8fdfe-6241-424e-b7b7-1b6efb06e4fb",
+      "slug": "mimo-v2-6-pro",
+      "name": "MiMo-V2.6-Pro",
+      "shortName": "MiMo-V2.6-Pro",
+      "releaseDate": "2026-09-21",
+      "price1mInputTokens": 0.435,
+      "price1mOutputTokens": 0.87,
+      "cacheHitPrice": 0.0036,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 27.4263502861891,
+      "intelligenceIndexCost": {
+        "total": 239.77781778525826
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 9788767231,
+        "output": 136417378,
+        "answer": 27561087,
+        "reasoning": 108856291
+      },
+      "evaluations": {
+        "terminalBench40": 0.348484848484849,
+        "terminalBenchScience": 0.0571428571428571,
+        "hleDiamond": 0.152,
+        "gdpPdfAllPass": 0.356,
+        "mlcrOverall": 0.127777777777778,
+        "omniscience": -4.466666666666667
+      }
+    },
+    {
+      "id": "016154a8-f4e4-4ba2-a4ac-58f4ec7bfb8a",
+      "slug": "minimax-m4",
+      "name": "MiniMax-M4 (Max)",
+      "shortName": "MiniMax-M4 (max)",
+      "releaseDate": "2026-12-03",
+      "price1mInputTokens": 0.8,
+      "price1mOutputTokens": 3.1,
+      "cacheHitPrice": 0.05,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 42.7126721186827,
+      "intelligenceIndexCost": {
+        "total": 1292.4544182
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 14515225713,
+        "output": 147499773,
+        "answer": 33916357,
+        "reasoning": 113583416
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.433333333333333,
+        "hleDiamond": 0.437,
+        "gdpPdfAllPass": 0.356,
+        "mlcrOverall": 0.338888888888889,
+        "omniscience": 16.4
+      }
+    },
+    {
+      "id": "44cb7922-27b5-4333-b054-108e6178a519",
+      "slug": "mistral-5-0-flash",
+      "name": "Mistral 5 Flash (Max)",
+      "shortName": "Mistral 5 Flash (max)",
+      "releaseDate": "2026-12-17",
+      "price1mInputTokens": 0.21,
+      "price1mOutputTokens": 0.6,
+      "cacheHitPrice": 0.025,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 36.6653457101621,
+      "intelligenceIndexCost": {
+        "total": 630.9233270051329
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 17059814329,
+        "output": 139951741,
+        "answer": 32226619,
+        "reasoning": 107725122
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.228571428571429,
+        "hleDiamond": 0.327,
+        "gdpPdfAllPass": 0.478,
+        "mlcrOverall": 0.305555555555556,
+        "omniscience": 8.2
+      }
+    },
+    {
+      "id": "ea5019ae-b0b7-49a5-80b3-0e584807af0f",
+      "slug": "mistral-large-4",
+      "name": "Mistral Large 4 (High)",
+      "shortName": "Mistral Large 4 (high)",
+      "releaseDate": "2026-10-29",
+      "price1mInputTokens": 0.7,
+      "price1mOutputTokens": 2.1,
+      "cacheHitPrice": 0.07,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 24.4039183130241,
+      "intelligenceIndexCost": {
+        "total": 1653.8575066790422
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 9656231390,
+        "output": 105846858,
+        "answer": 22240968,
+        "reasoning": 83605890
+      },
+      "evaluations": {
+        "terminalBench40": 0.247474747474747,
+        "terminalBenchScience": 0.0428571428571429,
+        "hleDiamond": 0.173,
+        "gdpPdfAllPass": 0.322,
+        "mlcrOverall": 0.177777777777778,
+        "omniscience": 5.133333333333334
+      }
+    },
+    {
+      "id": "77d3633a-0341-4326-965b-6dd3fc23cb55",
+      "slug": "muse-ember-1-1",
+      "name": "Muse Ember 1.1 (Max)",
+      "shortName": "Muse Ember 1.1 (max)",
+      "releaseDate": "2026-12-08",
+      "price1mInputTokens": 0.07,
+      "price1mOutputTokens": 0.35,
+      "cacheHitPrice": 0.002,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 37.0874483926278,
+      "intelligenceIndexCost": {
+        "total": 73.63526434963998
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 8926538331,
+        "output": 124435531,
+        "answer": 22915698,
+        "reasoning": 101519833
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.271428571428571,
+        "hleDiamond": 0.29,
+        "gdpPdfAllPass": 0.43,
+        "mlcrOverall": 0.227777777777778,
+        "omniscience": 6.833333333333333
+      }
+    },
+    {
+      "id": "ff2f3f3d-783f-4e27-8a39-47237501a313",
+      "slug": "muse-wonder",
+      "name": "Muse Wonder (Max)",
+      "shortName": "Muse Wonder (max)",
+      "releaseDate": "2026-10-12",
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "cacheHitPrice": 0.2,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 39.8816962357532,
+      "intelligenceIndexCost": {
+        "total": 5522.617915346402
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 12436925350,
+        "output": 110989092,
+        "answer": 27942537,
+        "reasoning": 83046555
+      },
+      "evaluations": {
+        "terminalBench40": 0.52020202020202,
+        "terminalBenchScience": 0.257142857142857,
+        "hleDiamond": 0.39,
+        "gdpPdfAllPass": 0.462,
+        "mlcrOverall": 0.222222222222222,
+        "omniscience": 25.1
+      }
+    },
+    {
+      "id": "e2c0623e-c855-4a61-bb66-be1f1ed43234",
+      "slug": "nemotron-3-5-super-vl",
+      "name": "Nemotron 3.5 Super VL",
+      "shortName": "Nemotron 3.5 Super VL",
+      "releaseDate": "2026-10-15",
+      "price1mInputTokens": 0.15,
+      "price1mOutputTokens": 0.5,
+      "cacheHitPrice": 0.04,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 12.5096467208245,
+      "intelligenceIndexCost": {
+        "total": 575.3966971363972
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 6403264643,
+        "output": 119468126,
+        "answer": 22934580,
+        "reasoning": 96533546
+      },
+      "evaluations": {
+        "terminalBench40": 0,
+        "terminalBenchScience": 0,
+        "hleDiamond": 0.088,
+        "gdpPdfAllPass": 0.156,
+        "mlcrOverall": 0.133333333333333,
+        "omniscience": -2.8666666666666667
+      }
+    },
+    {
+      "id": "ddfa876f-ec7d-4b90-8d60-24b6dde38328",
+      "slug": "qwen4-35b-a3b",
+      "name": "Qwen4 35B A3B (Xhigh)",
+      "shortName": "Qwen4 35B A3B (xhigh)",
+      "releaseDate": "2026-12-04",
+      "price1mInputTokens": 0.06,
+      "price1mOutputTokens": 0.36,
+      "cacheHitPrice": 0.003,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 23.9178322499536,
+      "intelligenceIndexCost": {
+        "total": 437.60602289925
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 20304452061,
+        "output": 213034262,
+        "answer": 36971778,
+        "reasoning": 176062484
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.0523809523809524,
+        "hleDiamond": 0.111,
+        "gdpPdfAllPass": 0.314,
+        "mlcrOverall": 0.0555555555555556,
+        "omniscience": 2.3666666666666667
+      }
+    },
+    {
+      "id": "fef6625d-9097-45f6-95c0-bcaa06e3d8e1",
+      "slug": "qwen4-max",
+      "name": "Qwen4 Max",
+      "shortName": "Qwen4 Max",
+      "releaseDate": "2026-11-16",
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 4.5,
+      "cacheHitPrice": 0.075,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 39.2375112348723,
+      "intelligenceIndexCost": {
+        "total": 2376.03300608874
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 10780443741,
+        "output": 105268365,
+        "answer": 27602319,
+        "reasoning": 77666046
+      },
+      "evaluations": {
+        "terminalBench40": 0.484848484848485,
+        "terminalBenchScience": 0.233333333333333,
+        "hleDiamond": 0.449,
+        "gdpPdfAllPass": 0.35,
+        "mlcrOverall": 0.194444444444444,
+        "omniscience": 27.7
+      }
+    },
+    {
+      "id": "69468cce-7b5c-414a-b498-41df4c34df85",
+      "slug": "reflection-beam",
+      "name": "Beam 1.0",
+      "shortName": "Beam 1.0",
+      "releaseDate": "2026-10-16",
+      "price1mInputTokens": 0.35,
+      "price1mOutputTokens": 1.1,
+      "cacheHitPrice": 0.04,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 15.3987763518086,
+      "intelligenceIndexCost": {
+        "total": 325.76924406012284
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 4728502791,
+        "output": 44013844,
+        "answer": 10420098,
+        "reasoning": 33593746
+      },
+      "evaluations": {
+        "terminalBench40": 0.0303030303030303,
+        "terminalBenchScience": 0.00476190476190476,
+        "hleDiamond": 0.128,
+        "gdpPdfAllPass": 0.234,
+        "mlcrOverall": 0.177777777777778,
+        "omniscience": 2.3333333333333335
+      }
+    },
+    {
+      "id": "c59f8f9b-343a-4baf-9ac9-1845f16232b7",
+      "slug": "solar-mini-4-5",
+      "name": "Solar Mini 4.5",
+      "shortName": "Solar Mini 4.5",
+      "releaseDate": "2026-12-08",
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.4,
+      "cacheHitPrice": 0.01,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 22.7055688308911,
+      "intelligenceIndexCost": {
+        "total": 723.1432897606261
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 22014338068,
+        "output": 177740781,
+        "answer": 44817715,
+        "reasoning": 132923066
+      },
+      "evaluations": {
+        "terminalBenchScience": 0.0333333333333333,
+        "hleDiamond": 0.164,
+        "gdpPdfAllPass": 0.244,
+        "mlcrOverall": 0.183333333333333,
+        "omniscience": 4.966666666666667
+      }
+    },
+    {
+      "id": "d274918e-ea82-4951-8b37-8ed9ab898dbc",
+      "slug": "tencent-hy4",
+      "name": "Tencent Hy4",
+      "shortName": "Tencent Hy4",
+      "releaseDate": "2026-11-03",
+      "price1mInputTokens": 0.834,
+      "price1mOutputTokens": 2.501,
+      "cacheHitPrice": 0.042,
+      "cacheWritePrice": null,
+      "intelligenceIndex": 32.2165328078716,
+      "intelligenceIndexCost": {
+        "total": 967.1457895421536
+      },
+      "canonicalIntelligenceIndexTokenCount": {
+        "input": 6357976878,
+        "output": 142442728,
+        "answer": 18119111,
+        "reasoning": 124323617
+      },
+      "evaluations": {
+        "terminalBench40": 0.373737373737374,
+        "terminalBenchScience": 0.128571428571429,
+        "hleDiamond": 0.327,
+        "gdpPdfAllPass": 0.4,
+        "mlcrOverall": 0.327777777777778,
+        "omniscience": 5.4
+      }
+    }
+  ],
+  "sourceMetadata": {
+    "intelligenceIndexVersion": "5.1"
+  }
+}
