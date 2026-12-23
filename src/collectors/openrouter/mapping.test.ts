@@ -4,6 +4,8 @@ import {
   aaNameKey,
   curatedAliases,
   isNameAndPriceMatch,
+  isNameMatch,
+  isReusedSlug,
   nameMatchedAliases,
   openRouterNameKey,
   frontierAliases,
@@ -282,5 +284,20 @@ describe("name-and-price matching", () => {
     const result = nameMatchedAliases([ergo], catalog);
     expect(result.entries).toEqual([]);
     expect(result.ambiguous).toEqual([{ aaModelSlug: "amazon-ergo", candidates: ["a/ergo", "b/ergo"] }]);
+  });
+});
+
+describe("AA identity checks", () => {
+  it("keeps a product name that ends in an effort word", () => {
+    expect(isNameMatch({ slug: "qwen4-max", name: "Qwen4 Max" }, "Qwen: Qwen4 Max")).toBe(true);
+    expect(isNameMatch({ slug: "claude-opus-5-6", name: "Claude Opus 5.6 (Max, Default Fallback)" }, "Anthropic: Claude Opus 5.6")).toBe(true);
+  });
+
+  it("treats a changed AA id as a reused slug unless the alias lists it", () => {
+    const link = { aaModelSlug: "qwen3-8-max", aaModelId: "a" };
+    expect(isReusedSlug(link, "a")).toBe(false);
+    expect(isReusedSlug(link, undefined)).toBe(false);
+    expect(isReusedSlug(link, "b")).toBe(true);
+    expect(isReusedSlug({ ...link, otherAaModelIds: ["b"] }, "b")).toBe(false);
   });
 });

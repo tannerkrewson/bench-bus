@@ -66,6 +66,16 @@ fails to collect is skipped and reported instead of failing the refresh. Same-na
 models at different prices are reported for review, not linked. Rows with a
 "none" reasoning effort are treated like non-reasoning rows and never charted.
 
+AA moves an undated slug to the newest dated release (`deepseek-v4-1-flash`
+became V4.1 Flash 1214), so every link also checks the AA model id. When the
+id no longer matches an alias, the alias is ignored and the name match finds
+the new release. If both ids are the same product, list the second one in the
+alias's `otherAaModelIds`. The chart's OpenRouter link always comes from the
+model that supplied the prices. Mapped models OpenRouter has delisted are
+skipped and reported; the refresh fails only if over 20% are missing. The AA
+collector also reads one page for each model family it sees that has no page
+in `AA_SOURCE_PAGE_SLUGS`, so new releases get all their effort levels.
+
 The Cursor collector also reads Cursor's pricing docs
 (`https://cursor.com/docs/models-and-pricing.md`, parsed in
 `src/collectors/cursor/pricingDocs.ts`) and stores each third-party row's

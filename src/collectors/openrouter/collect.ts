@@ -16,6 +16,9 @@ import {
   curatedAliases,
   frontierAliases,
   aaPricesAgree,
+  isMissingReleaseMarker,
+  isNameMatch,
+  isReusedSlug,
   nameMatchedAliases,
   nameMatchedEntry,
   type AaCatalogIdentity,
@@ -70,6 +73,10 @@ export interface CollectorReport {
   unmatchedFrontierModels: string[];
   /** AA models whose only same-name OpenRouter model has different listed prices. */
   nameMatchPriceMismatches: string[];
+  /** Aliases ignored because AA now uses their slug for a different model. */
+  reusedSlugs: string[];
+  /** Mapped models no longer in the OpenRouter catalog; skipped, not fatal. */
+  missingFromCatalog: { aaModelSlug: string; openrouterId: string }[];
   /** Automatically linked models that could not be collected; skipped, not fatal. */
   skippedAutomatic: ModelFailure[];
   records: OpenRouterModelPricing[];
@@ -126,14 +133,19 @@ export class CollectorError extends Error {
   }
 }
 
+/** Above this share of missing models, the OpenRouter catalog itself is suspect. */
+export const MAX_MISSING_FROM_CATALOG_SHARE = 0.2;
+
 /**
  * Collect effective pricing for every mapped model and produce a fully
  * validated snapshot payload.
  *
- * Fail-closed contract: if ANY mapped model fails (unresolved id, empty
+ * Fail-closed contract: if ANY mapped model the catalog lists fails (empty
  * skeleton, upstream error, validation failure), the run throws
  * CollectorError and no output file is written — a partial snapshot can
- * never replace a known-good one.
+ * never replace a known-good one. OpenRouter routinely delists old models, so
+ * a mapped model missing from the catalog is skipped and reported instead,
+ * unless so many are missing that the catalog itself looks incomplete.
  */
 export async function collectOpenRouterPricing(
   options: CollectorOptions,
@@ -149,7 +161,6 @@ export async function collectOpenRouterPricing(
 
   const rawAliases = await io.readFile(options.aliasPath, "utf8");
   const aliasFile = parseAliasFile(rawAliases, `alias file at ${options.aliasPath}`);
-  const curated = curatedAliases(options.curatedModels ?? []);
 
   const fetchOptions = { timeoutMs, retries, backoffBaseMs, fetchImpl };
   const catalogResponse = await fetchJson(MODEL_CATALOG_URL, rawCatalogResponseSchema, fetchOptions);
@@ -178,7 +189,35 @@ export async function collectOpenRouterPricing(
   const rawCatalog = catalogResponse.data;
   const catalogById = new Map(catalog.map((model) => [model.id, model]));
 
-  const frontier = frontierAliases(options.frontierModels ?? [], catalog);
+  const currentAa = new Map((options.aaModels ?? []).map((model) => [model.slug, model]));
+  // AA sometimes re-registers the same model under a new id; the name tells.
+  const isReused = (entry: AliasEntry) => {
+    const aaModel = currentAa.get(entry.aaModelSlug);
+    if (!aaModel || !isReusedSlug(entry, aaModel.id)) return false;
+    const target = catalogById.get(entry.openrouterId);
+    return !target || !isNameMatch(aaModel, target.name);
+  };
+  const allCurated = curatedAliases(options.curatedModels ?? []);
+  const reusedSlugs = [...new Set([...aliasFile.entries, ...allCurated].filter(isReused).map((entry) => entry.aaModelSlug))].sort();
+  // Dropping the stale link lets the name match below find the new release.
+  aliasFile.entries = aliasFile.entries.filter((entry) => !isReused(entry));
+  const curated = allCurated.filter((entry) => !isReused(entry));
+
+  // Frontier links match on slug, so a reused slug or one whose AA name carries
+  // an unmatched release date must go through the name match instead.
+  const reused = new Set(reusedSlugs);
+  const frontierMatches = frontierAliases(
+    (options.frontierModels ?? []).filter((model) => !reused.has(model.slug)),
+    catalog,
+  );
+  const frontier = {
+    ...frontierMatches,
+    entries: frontierMatches.entries.filter((entry) => {
+      const aaModel = currentAa.get(entry.aaModelSlug);
+      const target = catalogById.get(entry.openrouterId);
+      return !aaModel || !target || !isMissingReleaseMarker(aaModel.name, target);
+    }),
+  };
   const catalogIds = new Set(catalog.map((model) => model.id));
   const unmatchedCuratedModels = curated
     .filter((entry) => !catalogIds.has(entry.openrouterId))
@@ -253,7 +292,29 @@ export async function collectOpenRouterPricing(
   // Delisted identities only sanction stored history; there is nothing to fetch.
   const delisted = entries.filter((entry) => entry.status === "delisted");
   for (const entry of delisted) log(`skipping delisted ${entry.aaModelSlug} (${entry.openrouterId})`);
-  const collectable = entries.filter((entry) => entry.status !== "delisted");
+  const missingFromCatalog: CollectorReport["missingFromCatalog"] = [];
+  const mapped = entries.filter((entry) => entry.status !== "delisted");
+  const collectable = mapped.flatMap((entry): AliasEntry[] => {
+    if (resolveCanonicalSlug(rawCatalog, entry.openrouterId) !== undefined) return [entry];
+    // A retired discounted tier falls back to the regular model it discounted.
+    const { undiscountedOpenrouterId, ...rest } = entry;
+    if (undiscountedOpenrouterId && resolveCanonicalSlug(rawCatalog, undiscountedOpenrouterId) !== undefined) {
+      log(`${entry.openrouterId} is gone; pricing ${entry.aaModelSlug} from ${undiscountedOpenrouterId}`);
+      return [{ ...rest, openrouterId: undiscountedOpenrouterId }];
+    }
+    missingFromCatalog.push({ aaModelSlug: entry.aaModelSlug, openrouterId: entry.openrouterId });
+    return [];
+  });
+  if (missingFromCatalog.length > mapped.length * MAX_MISSING_FROM_CATALOG_SHARE) {
+    for (const { aaModelSlug, openrouterId } of missingFromCatalog) {
+      failures.push({
+        aaModelSlug,
+        openrouterId,
+        category: "unresolved",
+        detail: `OpenRouter catalog has no resolvable canonical slug for id "${openrouterId}"`,
+      });
+    }
+  }
 
   await mapWithConcurrency(collectable, concurrency, async (entry: AliasEntry) => {
     try {
@@ -335,7 +396,7 @@ export async function collectOpenRouterPricing(
       const candidate = {
         permaslug: entry.openrouterId,
         aaModelSlug: entry.aaModelSlug,
-        aaModelId: entry.aaModelId,
+        aaModelId: currentAa.get(entry.aaModelSlug)?.id ?? entry.aaModelId,
         weightedInputPrice: response.data.weightedInputPrice,
         weightedOutputPrice: response.data.weightedOutputPrice,
         providerSummaries,
@@ -396,6 +457,8 @@ export async function collectOpenRouterPricing(
         .map((model) => model.aaModelSlug),
     ].sort(),
     nameMatchPriceMismatches,
+    reusedSlugs,
+    missingFromCatalog,
     skippedAutomatic,
     records: records.sort((a, b) => (a.aaModelSlug < b.aaModelSlug ? -1 : a.aaModelSlug > b.aaModelSlug ? 1 : 0)),
     failures: fatalFailures,
@@ -407,7 +470,11 @@ export async function collectOpenRouterPricing(
   return report;
 }
 
-/** Per-provider list prices (USD per 1M tokens) from OpenRouter's public endpoints API. */
+/**
+ * Per-provider prices (USD per 1M tokens) from OpenRouter's public endpoints
+ * API. A provider running a discount also contributes its pre-discount price,
+ * which is the one AA lists.
+ */
 async function fetchEndpointPrices(
   openrouterId: string,
   fetchImpl: typeof fetch,
@@ -418,11 +485,13 @@ async function fetchEndpointPrices(
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const body = (await response.json()) as { data?: { endpoints?: { pricing?: { prompt?: string; completion?: string } }[] } };
+  const body = (await response.json()) as { data?: { endpoints?: { pricing?: { prompt?: string; completion?: string; discount?: number } }[] } };
   return (body.data?.endpoints ?? []).flatMap(({ pricing }) => {
     const input = Number(pricing?.prompt) * 1e6;
     const output = Number(pricing?.completion) * 1e6;
-    return Number.isFinite(input) && Number.isFinite(output) && input > 0 && output > 0 ? [{ input, output }] : [];
+    if (!Number.isFinite(input) || !Number.isFinite(output) || input <= 0 || output <= 0) return [];
+    const paid = 1 - Number(pricing?.discount ?? 0);
+    return paid > 0 && paid < 1 ? [{ input, output }, { input: input / paid, output: output / paid }] : [{ input, output }];
   });
 }
 
@@ -461,6 +530,15 @@ export function formatReport(report: CollectorReport): string {
     lines.push(
       `same-name OpenRouter models with no provider at AA's listed prices (not linked; review): ` +
         report.nameMatchPriceMismatches.join(", "),
+    );
+  }
+  if (report.reusedSlugs.length > 0) {
+    lines.push(`aliases ignored because AA reused the slug for another model: ${report.reusedSlugs.join(", ")}`);
+  }
+  if (report.missingFromCatalog.length > 0) {
+    lines.push(
+      `skipped models missing from the OpenRouter catalog (mark as delisted): ` +
+        report.missingFromCatalog.map((m) => `${m.aaModelSlug} (${m.openrouterId})`).join(", "),
     );
   }
   for (const failure of report.skippedAutomatic ?? []) {

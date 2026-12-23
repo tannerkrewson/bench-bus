@@ -9,8 +9,6 @@ import type {
 import { inferModelBrand } from "../brand";
 import { isNonReasoningModel, modelDisplayMetadata } from "../modelMetadata";
 import { discountPercentageFromCosts } from "../plotData";
-import aliasFile from "../../collectors/openrouter/openrouter-aliases.json";
-import curatedModelFile from "../../collectors/openrouter/curated-models.json";
 import {
   AA_DEFAULT_CACHE_HIT_RATE,
   AA_MINIMUM_SAVINGS_RATE,
@@ -26,22 +24,14 @@ export const AA_SCORE_SOURCE_CONTROL_ID = "scoreSource";
 export const AA_INTELLIGENCE_INDEX_SOURCE = "intelligenceIndex";
 
 /**
- * Confirmed AA -> OpenRouter identities from the committed alias mapping,
- * plus the explicitly curated DeepSeek identity. Effort variants share the
- * OpenRouter base page; unknown identities deliberately have no link.
+ * The OpenRouter page of the model that priced this record. The build resolves
+ * it, because AA can move a slug to a newer release; unverified models
+ * deliberately have no link.
  */
-const CONFIRMED_OPENROUTER_MODEL_IDS: Readonly<Record<string, string>> = Object.fromEntries([
-  ...curatedModelFile.models.map((entry) => [entry.aaModelSlug, entry.openrouterId] as const),
-  ...aliasFile.entries
-    .filter((entry) => entry.status === "confirmed")
-    .map((entry) => [entry.aaModelSlug, entry.openrouterId] as const),
-]);
-
 export function openRouterUrlForAaModel(
-  record: Pick<DerivedAaChartRecord, "slug">,
+  record: Pick<DerivedAaChartRecord, "openRouterId">,
 ): string | undefined {
-  const modelId = CONFIRMED_OPENROUTER_MODEL_IDS[record.slug];
-  return modelId === undefined ? undefined : `https://openrouter.ai/${modelId}`;
+  return record.openRouterId === undefined ? undefined : `https://openrouter.ai/${record.openRouterId}`;
 }
 
 const PRICING_MODE_CONTROL = {

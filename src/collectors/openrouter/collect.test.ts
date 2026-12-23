@@ -501,24 +501,40 @@ describe("collectOpenRouterPricing", () => {
     expect(report.provisionalUsed).toContain("grok-4-6");
   });
 
-  it("fails closed when an OpenRouter id cannot be resolved in the catalog", async () => {
-    const brokenSeed = {
-      ...aliasSeed,
-      entries: [
-        ...aliasSeed.entries,
-        {
-          aaModelSlug: "phantom-model",
-          aaModelId: "phantom-model",
-          openrouterId: "phantom/phantom-model",
-          status: "confirmed",
-        },
-      ],
-    };
+  it("skips and reports a mapped model that left the catalog", async () => {
     const files = baseFiles();
-    files.set(ALIAS_PATH, JSON.stringify(brokenSeed));
-    await expect(
-      collectOpenRouterPricing(baseOptions({ io: memoryIo(files) })),
-    ).rejects.toThrow(/phantom-model/);
+    files.set(ALIAS_PATH, JSON.stringify({
+      ...aliasSeed,
+      entries: [...aliasSeed.entries, {
+        aaModelSlug: "phantom-model", aaModelId: "phantom-model", openrouterId: "phantom/phantom-model", status: "confirmed",
+      }],
+    }));
+    const report = await collectOpenRouterPricing(baseOptions({ io: memoryIo(files) }));
+    expect(report.failures).toEqual([]);
+    expect(report.records).toHaveLength(aliasSeed.entries.length);
+    expect(report.missingFromCatalog).toEqual([{ aaModelSlug: "phantom-model", openrouterId: "phantom/phantom-model" }]);
+    expect(formatReport(report)).toMatch(/missing from the OpenRouter catalog.*phantom-model/);
+  });
+
+  it("fails closed when much of the catalog is missing", async () => {
+    const partial = { ...catalogFixture, data: catalogFixture.data.slice(0, 3) };
+    await expect(collectOpenRouterPricing(baseOptions({
+      fetchImpl: routerFetch({ ...routesFor(undefined), "api/v1/models": partial }),
+    }))).rejects.toBeInstanceOf(CollectorError);
+  });
+
+  it("prices from the regular model when its discounted tier is retired", async () => {
+    const withoutTier = {
+      ...catalogFixture,
+      data: catalogFixture.data.filter((model) => model.id !== "meta/muse-spark-1.2-contributor"),
+    };
+    const base = catalogFixture.data.find((model) => model.id === "meta/muse-spark-1.2")!;
+    const report = await collectOpenRouterPricing(baseOptions({
+      fetchImpl: routerFetch({
+        ...routesFor(undefined), "api/v1/models": withoutTier, [base.canonical_slug.split("/")[1]!]: fullPricing,
+      }),
+    }));
+    expect(report.records.find((record) => record.aaModelSlug === "muse-spark-1-2")?.permaslug).toBe("meta/muse-spark-1.2");
   });
 
   it("skips delisted aliases instead of failing when the catalog no longer lists them", async () => {
@@ -609,6 +625,7 @@ describe("automatic name links", () => {
       { ...catalogFixture.data[0]!, id: "amazon/ergo-1.0", canonical_slug: "amazon/ergo-1.0-20261201", name: "Amazon Ergo", pricing: { prompt: "0.000001", completion: "0.000003" } },
       { ...catalogFixture.data[0]!, id: "amazon/ergo-lite", canonical_slug: "amazon/ergo-lite-20261201", name: "Amazon: Ergo Lite", pricing: { prompt: "0.0000001", completion: "0.0000003" } },
       { ...catalogFixture.data[0]!, id: "amazon/ergo-max", canonical_slug: "amazon/ergo-max-20261201", name: "Amazon Ergo Max", pricing: { prompt: "0.0000001", completion: "0.0000003" } },
+      { ...catalogFixture.data[0]!, id: "amazon/ergo-sale", canonical_slug: "amazon/ergo-sale-20261201", name: "Amazon Ergo Sale", pricing: { prompt: "0.000001", completion: "0.000003" } },
       { ...catalogFixture.data[0]!, id: "acme/broken", canonical_slug: "acme/broken-20261201", name: "Acme Broken", pricing: { prompt: "0.000001", completion: "0.000001" } },
     ],
   };
@@ -626,6 +643,8 @@ describe("automatic name links", () => {
           { pricing: { prompt: "0.000002", completion: "0.000006" } },
         ] } },
         "models/amazon/ergo-max/endpoints": { data: { endpoints: [{ pricing: { prompt: "0.0000001", completion: "0.0000003" } }] } },
+        "models/amazon/ergo-sale/endpoints": { data: { endpoints: [{ pricing: { prompt: "0.000001", completion: "0.000003", discount: 0.5 } }] } },
+        "ergo-sale-20261201": fullPricing,
         "api/v1/models": extraCatalog, "ergo-1.0-20261201": fullPricing, "claude-opus-5-20260723": fullPricing,
         "claude-sonnet-5-20260630": fullPricing, "gpt-5.6-sol-20260709": fullPricing, "gemini-3.7-flash-20260813": fullPricing,
         "glm-5.3-20260816": fullPricing, "kimi-k3-20260715": fullPricing, "grok-4.6-20260810": fullPricing,
@@ -638,6 +657,8 @@ describe("automatic name links", () => {
         aa("ergo-lite", "Ergo Lite", 2, 6),
         // No provider sells at AA's price.
         aa("ergo-max", "Amazon Ergo Max", 2, 6),
+        // The only provider runs a 50% discount from AA's price.
+        aa("ergo-sale", "Amazon Ergo Sale", 2, 6),
         aa("acme-broken", "Acme Broken", 1, 1),
         // Already in the alias file: its curated link wins.
         aa("claude-opus-5", "Claude Opus 5", 99, 99),
@@ -647,11 +668,47 @@ describe("automatic name links", () => {
     expect(ergo).toMatchObject({ permaslug: "amazon/ergo-1.0", aaModelId: "amazon-ergo-xhigh-id", catalogName: "Amazon Ergo" });
     expect(report.provisionalUsed).toContain("amazon-ergo-xhigh");
     expect(report.records.find((record) => record.aaModelSlug === "ergo-lite")?.permaslug).toBe("amazon/ergo-lite");
+    expect(report.records.find((record) => record.aaModelSlug === "ergo-sale")?.permaslug).toBe("amazon/ergo-sale");
     expect(report.nameMatchPriceMismatches).toEqual(["ergo-max"]);
     expect(report.skippedAutomatic.map((failure) => failure.aaModelSlug)).toEqual(["acme-broken"]);
     expect(report.failures).toEqual([]);
     expect(report.records.find((record) => record.aaModelSlug === "claude-opus-5")?.permaslug).toBe("anthropic/claude-opus-5");
     expect(formatReport(report)).toMatch(/AA's listed prices.*ergo-max/);
     expect(formatReport(report)).toMatch(/skipped automatic link .*acme-broken/);
+  });
+
+  it("follows a slug AA moved to a newer dated release, even on the frontier", async () => {
+    const release = (id: string, name: string) => ({
+      ...catalogFixture.data[0]!, id, canonical_slug: `${id}-20261214`, name, pricing: { prompt: "0.0000003", completion: "0.0000012" },
+    });
+    const files = baseFiles();
+    files.set(ALIAS_PATH, JSON.stringify({
+      ...aliasSeed,
+      entries: [...aliasSeed.entries, {
+        aaModelSlug: "acme-1-flash", aaModelId: "old-id", openrouterId: "acme/acme-1-flash", status: "confirmed",
+      }],
+    }));
+    const report = await collectOpenRouterPricing(baseOptions({
+      io: memoryIo(files),
+      fetchImpl: routerFetch({
+        ...routesFor(undefined),
+        "api/v1/models": { ...catalogFixture, data: [
+          ...catalogFixture.data,
+          release("acme/acme-1-flash", "Acme: Acme 1 Flash"), release("acme/acme-1-flash-1214", "Acme: Acme 1 Flash 1214"),
+          release("acme/acme-2-flash", "Acme: Acme 2 Flash"), release("acme/acme-2-flash-1214", "Acme: Acme 2 Flash 1214"),
+        ] },
+        "effective-pricing": fullPricing,
+      }),
+      // acme-2-flash has no alias, so only its frontier slug could mislink it.
+      frontierModels: [{ slug: "acme-1-flash", id: "new-id" }, { slug: "acme-2-flash", id: "acme-2-flash-id" }],
+      aaModels: [
+        { ...aa("acme-1-flash", "Acme 1 Flash 1214 (Max)", 0.3, 1.2), id: "new-id" },
+        aa("acme-2-flash", "Acme 2 Flash 1214 (Max)", 0.3, 1.2),
+      ],
+    }));
+    expect(report.reusedSlugs).toEqual(["acme-1-flash"]);
+    const byslug = new Map(report.records.map((record) => [record.aaModelSlug, record]));
+    expect(byslug.get("acme-1-flash")).toMatchObject({ permaslug: "acme/acme-1-flash-1214", aaModelId: "new-id" });
+    expect(byslug.get("acme-2-flash")?.permaslug).toBe("acme/acme-2-flash-1214");
   });
 });

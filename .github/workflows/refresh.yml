@@ -30,25 +30,25 @@ jobs:
       pages: write
     steps:
       - name: Checkout application source (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
       - name: Checkout data branch (bench-bus-data)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: bench-bus-data
           path: data-branch
           fetch-depth: 1
 
       - name: Checkout published site (gh-pages)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: gh-pages
           path: site
           fetch-depth: 1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm

@@ -7,7 +7,7 @@ import {
   type OpenRouterModelPricing,
 } from "../schemas";
 import type { DataBranchStore, ResolvedSnapshot } from "../snapshots/store";
-import { isNameMatch, type AliasFile } from "../collectors/openrouter/mapping";
+import { isNameMatch, isReusedSlug, type AliasFile } from "../collectors/openrouter/mapping";
 import { DEFAULT_CURATED_MODELS, type CuratedModel } from "../collectors/openrouter/curated";
 import {
   isNonReasoningModel,
@@ -180,8 +180,12 @@ export function joinAaWithPricing(
   frontierSlugs: readonly string[] = [],
   curatedModels: readonly CuratedModel[] = DEFAULT_CURATED_MODELS,
 ): { records: DerivedAaChartRecord[]; unmatchedAa: number; unmatchedOr: number; provisionalUsed: number } {
+  const aaBySlug = new Map(aaModels.map((model) => [model.slug, model] as const));
   const aliasSlugs = new Set(aliases.entries.map((e) => e.aaModelSlug));
-  const aliasByAaSlug = new Map(aliases.entries.map((entry) => [entry.aaModelSlug, entry] as const));
+  // An alias whose slug AA has since moved to another model links nothing here.
+  const aliasByAaSlug = new Map(aliases.entries
+    .filter((entry) => !isReusedSlug(entry, aaBySlug.get(entry.aaModelSlug)?.id))
+    .map((entry) => [entry.aaModelSlug, entry] as const));
   const effortIdentityByGroup = new Map<string, Set<string>>();
   // AA has a separate slug per reasoning effort, while OpenRouter usually
   // publishes pricing for one shared model page. Reuse a family identity only
@@ -204,8 +208,16 @@ export function joinAaWithPricing(
   );
   const pricingBySlug = new Map<string, OpenRouterModelPricing>();
   const pricingByOpenRouterId = new Map<string, OpenRouterModelPricing>();
-  const aaBySlug = new Map(aaModels.map((model) => [model.slug, model] as const));
   for (const record of pricing) {
+    // Priced for whichever model held this slug at collection. If the slug has
+    // since moved, the prices still belong to the OpenRouter page, not to the
+    // new AA model.
+    const alias = aliasByAaSlug.get(record.aaModelSlug);
+    const aliasCoversRecord = alias !== undefined && !isReusedSlug(alias, record.aaModelId);
+    if (!aliasCoversRecord && isReusedSlug(record, aaBySlug.get(record.aaModelSlug)?.id)) {
+      pricingByOpenRouterId.set(record.permaslug, record);
+      continue;
+    }
     // Automatic name links are re-verified against this AA snapshot (prices
     // were checked per provider at collection). One that no longer matches is
     // left out rather than failing the whole build.
@@ -229,6 +241,10 @@ export function joinAaWithPricing(
     }
     pricingBySlug.set(record.aaModelSlug, record);
     pricingByOpenRouterId.set(record.permaslug, record);
+    // A record priced from the regular model after its discounted tier retired
+    // still serves the other efforts mapped to that tier.
+    const mappedId = alias?.openrouterId;
+    if (mappedId && !pricingByOpenRouterId.has(mappedId)) pricingByOpenRouterId.set(mappedId, record);
   }
 
   let provisionalUsed = 0;
@@ -262,6 +278,7 @@ export function joinAaWithPricing(
     if (!match) unmatchedAa += 1;
     if (match && provisionalSlugs.has(model.slug)) provisionalUsed += 1;
     if (match) usedPricing.add(match);
+    const openRouterId = directAlias?.status === "delisted" ? undefined : match?.permaslug ?? aliasOpenRouterId;
     records.push({
       slug: model.slug,
       name: model.name,
@@ -278,6 +295,7 @@ export function joinAaWithPricing(
         weightedInputPrice: match?.weightedInputPrice ?? 0,
         weightedOutputPrice: match?.weightedOutputPrice ?? 0,
       },
+      ...(openRouterId ? { openRouterId } : {}),
       listed: {
         price1mInputTokens: model.price1mInputTokens,
         price1mOutputTokens: model.price1mOutputTokens,

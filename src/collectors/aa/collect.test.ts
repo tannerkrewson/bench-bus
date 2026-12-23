@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AA_SOURCE_PAGE_SLUGS,
+  undiscoveredFamilyPages,
   aaModelPageUrl,
   collectAa,
   collectFromHtml,
@@ -292,9 +293,30 @@ describe("collectAa (end-to-end with injected fetch)", () => {
       return new Response(aaPageHtml, { status: 200 });
     }) as typeof fetch;
     const result = await collectAa({ observedAt: OBSERVED_AT, fetchImpl });
-    expect(requested).toEqual(AA_SOURCE_PAGE_SLUGS.map(aaModelPageUrl));
-    expect(result.startUrls).toEqual(AA_SOURCE_PAGE_SLUGS.map(aaModelPageUrl));
+    const extra = undiscoveredFamilyPages(result.payload.records, AA_SOURCE_PAGE_SLUGS);
+    expect(requested).toEqual([...AA_SOURCE_PAGE_SLUGS, ...extra].map(aaModelPageUrl));
+    expect(result.startUrls).toEqual(requested);
     expect(result.payload.records).toHaveLength(3);
+  });
+
+  it("keeps the default pages when an extra family page fails", async () => {
+    const known = new Set<string>(AA_SOURCE_PAGE_SLUGS.map(aaModelPageUrl));
+    const fetchImpl = (async (url: string | URL | Request) =>
+      new Response(aaPageHtml, { status: known.has(String(url)) ? 200 : 404 })) as typeof fetch;
+    const result = await collectAa({ observedAt: OBSERVED_AT, fetchImpl });
+    expect(result.startUrls).toEqual([...known]);
+    expect(result.payload.records).toHaveLength(3);
+  });
+
+  it("finds one page per family that has none yet", () => {
+    const model = (slug: string, name: string) => ({ slug, name });
+    expect(undiscoveredFamilyPages([
+      model("claude-opus-5-6-low", "Claude Opus 5.6 (Low)"),
+      model("claude-opus-5-6", "Claude Opus 5.6 (Max)"),
+      model("claude-opus-5-5-high", "Claude Opus 5.5 (High)"),
+      model("claude-opus-5-5", "Claude Opus 5.5 (Max)"),
+      model("acme-1-non-reasoning", "Acme 1 (Non-reasoning)"),
+    ], ["claude-opus-5-5"])).toEqual(["claude-opus-5-6"]);
   });
 });
 

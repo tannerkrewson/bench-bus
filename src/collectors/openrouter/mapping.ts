@@ -19,6 +19,8 @@ export const aliasEntrySchema = z
     aaModelSlug: nonEmptyString,
     /** Artificial Analysis model id; AA slug as placeholder until curated. */
     aaModelId: nonEmptyString,
+    /** Other AA ids this slug has had for which the same OpenRouter link is also right. */
+    otherAaModelIds: z.array(nonEmptyString).optional(),
     /** Stable OpenRouter model id: no date suffix, no ":variant", no "~alias". */
     openrouterId: nonEmptyString.regex(/^[^~][^:]*\/[^:]+$/, {
       message:
@@ -295,9 +297,32 @@ export function openRouterNameKey(name: string): string {
   return displayKey(name.replace(/^[^:]+:\s*/, ""));
 }
 
+/**
+ * AA moves its undated slug to the newest dated release (`deepseek-v4-1-flash`
+ * went from V4.1 Flash to V4.1 Flash 1214), so a slug alone never proves
+ * identity. True when `actualId` shows the slug now names another model.
+ * Hand-written entries may still hold the slug as a placeholder id.
+ */
+export function isReusedSlug(
+  link: Pick<AliasEntry, "aaModelSlug" | "aaModelId" | "otherAaModelIds">,
+  actualId: string | undefined,
+): boolean {
+  return actualId !== undefined && link.aaModelId !== actualId && link.aaModelId !== link.aaModelSlug &&
+    !link.otherAaModelIds?.includes(actualId);
+}
+
+/** True when AA names a dated release (e.g. "1214") that the OpenRouter model does not carry. */
+export function isMissingReleaseMarker(aaName: string, openRouter: Pick<CatalogModel, "id" | "name">): boolean {
+  const markers = aaName.match(/\b\d{4}\b/g) ?? [];
+  return markers.some((marker) => !`${openRouter.id} ${openRouter.name}`.includes(marker));
+}
+
 /** The AA model name without effort or source annotations. */
 export function aaNameKey(name: string, slug: string): string {
   const metadata = modelDisplayMetadata(name, slug);
+  // AA writes efforts in parentheses; a bare trailing "Max" is part of the
+  // product name, as in "Qwen4 Max".
+  if (metadata.effort && !name.includes("(")) return displayKey(name);
   const base = metadata.effort ? metadata.label.slice(0, -metadata.effort.length).trim() : metadata.label;
   return displayKey(base);
 }

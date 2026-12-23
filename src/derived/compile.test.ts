@@ -307,6 +307,31 @@ describe("compileBundle", () => {
     expect(() => joinAaWithPricing([ergo], [unnamed], ALIASES)).toThrow(/unsanctioned/);
   });
 
+  it("never prices or links a slug AA reused for a newer release through the old model", () => {
+    const aliases = parseAliasFile(JSON.stringify(aliasSeed));
+    const old = aliasSeed.entries.find((entry) => entry.aaModelSlug === "deepseek-v4-1-flash")!;
+    const oldPricing = {
+      ...validOpenRouterPricing, permaslug: old.openrouterId, aaModelSlug: old.aaModelSlug, aaModelId: old.aaModelId,
+      catalogName: "DeepSeek: DeepSeek V4.1 Flash",
+    };
+    const original = { ...withSlug(validAaModel, old.aaModelSlug, old.aaModelId), name: "DeepSeek V4.1 Flash (Max)" };
+    const release1214 = { ...withSlug(validAaModel, old.aaModelSlug, "id-1214"), name: "DeepSeek V4.1 Flash 1214 (Max)" };
+
+    const before = joinAaWithPricing([original], [oldPricing], aliases).records[0]!;
+    expect(before.openRouterId).toBe("deepseek/deepseek-v4.1-flash");
+    const stale = joinAaWithPricing([release1214], [oldPricing], aliases).records[0]!;
+    expect(stale.providers).toEqual([]);
+    expect(stale.openRouterId).toBeUndefined();
+
+    const newPricing = {
+      ...oldPricing, permaslug: "deepseek/deepseek-v4.1-flash-1214", aaModelId: "id-1214",
+      catalogName: "DeepSeek: DeepSeek V4.1 Flash 1214",
+    };
+    const fresh = joinAaWithPricing([release1214], [newPricing], aliases).records[0]!;
+    expect(fresh.providers).toEqual(newPricing.providerSummaries);
+    expect(fresh.openRouterId).toBe("deepseek/deepseek-v4.1-flash-1214");
+  });
+
   it("excludes non-reasoning AA models while retaining reasoning variants", () => {
     const nonReasoning = {
       ...validAaModel,
@@ -328,7 +353,7 @@ describe("compileBundle", () => {
   it.each(["gpt-6-astra", "gpt-6-astra-xhigh"])("prices every Astra effort from a snapshot containing only %s", (pricingSlug) => {
     const slugs = ["gpt-6-astra-low", "gpt-6-astra-medium", "gpt-6-astra-high", "gpt-6-astra-xhigh", "gpt-6-astra"];
     const models = slugs.map((slug, i) => ({
-      ...withSlug(validAaModel, slug, slug),
+      ...withSlug(validAaModel, slug, aliasSeed.entries.find((entry) => entry.aaModelSlug === slug)!.aaModelId),
       intelligenceIndex: 50 + i,
       canonicalIntelligenceIndexTokenCount: {
         ...validAaModel.canonicalIntelligenceIndexTokenCount,
@@ -336,7 +361,10 @@ describe("compileBundle", () => {
         output: 5_000_000 + i * 1_000_000,
       },
     }));
-    const pricing = { ...validOpenRouterPricing, aaModelSlug: pricingSlug, permaslug: "openai/gpt-6-astra" };
+    const pricing = {
+      ...validOpenRouterPricing, aaModelSlug: pricingSlug, permaslug: "openai/gpt-6-astra",
+      aaModelId: models.find((model) => model.slug === pricingSlug)!.id,
+    };
     const joined = joinAaWithPricing(models, [pricing], parseAliasFile(JSON.stringify(aliasSeed)));
 
     expect(joined.records.map((record) => record.slug)).toEqual(slugs);

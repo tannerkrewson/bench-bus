@@ -58,6 +58,8 @@ export const derivedAaChartRecordSchema = z
         weightedOutputPrice: finiteNumber,
       })
       .strict(),
+    /** OpenRouter model behind this record's prices and link; absent when none is verified. */
+    openRouterId: nonEmptyString.optional(),
     /** AA listed-pricing mode inputs (cache-hit slider applied downstream). */
     listed: listedPricingInputsSchema,
   })

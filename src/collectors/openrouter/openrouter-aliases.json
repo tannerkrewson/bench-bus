@@ -14,7 +14,7 @@
       "aaModelId": "dbe7c625-3100-4463-b479-a228c41f75dd",
       "openrouterId": "deepseek/deepseek-v4.1-flash",
       "status": "confirmed",
-      "note": "Historical curated identity retained for archived snapshots; 1017 is a distinct release."
+      "note": "Historical curated identity retained for archived snapshots. AA moved this slug to V4.1 Flash 1214 (a different aaModelId) in December 2026, so this link applies only to snapshots with the original id; 1017 is also a distinct release."
     },
     {
       "aaModelSlug": "claude-fable-5-1",
@@ -471,9 +471,12 @@
     {
       "aaModelSlug": "qwen3-8-max",
       "aaModelId": "5e5b4ce7-bc54-47b2-b911-21b9cad8394c",
+      "otherAaModelIds": [
+        "b112af07-3bd5-4647-b09f-b23204361bb2"
+      ],
       "openrouterId": "qwen/qwen3.8-max",
       "status": "confirmed",
-      "note": "Verified 2026-08-21: AA slug is qwen3-8-max ('Qwen3.8 Max'); corrected from the dot form in v1."
+      "note": "Verified 2026-08-21: AA slug is qwen3-8-max ('Qwen3.8 Max'); corrected from the dot form in v1. Both catalogs replaced it with the 0902 release in September 2026 (second AA id); the collector follows OpenRouter's -0902 replacement."
     },
     {
       "aaModelSlug": "nvidia-nemotron-3-super-120b-a12b",
@@ -656,8 +659,8 @@
       "aaModelSlug": "hy3",
       "aaModelId": "b23e6c69-96e5-44c9-8f58-4b42e0c399d5",
       "openrouterId": "tencent/hy3",
-      "status": "confirmed",
-      "note": "AA Hy3 maps to OpenRouter tencent/hy3; both catalogs identify the 2026-07-06 model."
+      "status": "delisted",
+      "note": "AA Hy3 maps to OpenRouter tencent/hy3; both catalogs identify the 2026-07-06 model. Delisted from the OpenRouter catalog by 2026-12-11; kept for historical snapshots."
     },
     {
       "aaModelSlug": "claude-opus-4-7",
@@ -882,6 +885,20 @@
       "openrouterId": "openai/gpt-6.2-sol",
       "status": "confirmed",
       "note": "Verified 2026-11-17 against the AA model page and the live OpenRouter catalog. Sol efforts share base model pricing; benchmark scores and token workloads remain effort-specific."
+    },
+    {
+      "aaModelSlug": "tencent-hy4",
+      "aaModelId": "d274918e-ea82-4951-8b37-8ed9ab898dbc",
+      "openrouterId": "tencent/hy4",
+      "status": "confirmed",
+      "note": "Verified 2026-12-22: OpenRouter calls it Hy4; its undiscounted provider price equals AA's listed price."
+    },
+    {
+      "aaModelSlug": "reflection-beam",
+      "aaModelId": "69468cce-7b5c-414a-b498-41df4c34df85",
+      "openrouterId": "reflection/beam-1.0-501b-a23b",
+      "status": "confirmed",
+      "note": "Verified 2026-12-22: OpenRouter appends the parameter count to AA's Beam 1.0 and lists no other Beam model."
     }
   ]
 }

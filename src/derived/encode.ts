@@ -44,6 +44,10 @@ import {
  *       [price1mInputTokens, price1mOutputTokens, cacheHitPrice],
  *       {evaluationId: score, ...}]`  (AA evaluation scores; unrun ones absent)
  *
+ *   The AA dataset also has `o`, a `{slug: openRouterModelId}` map for the
+ *   records with a verified OpenRouter model. It sits beside `m` so a page
+ *   still running older code ignores it instead of rejecting longer tuples.
+ *
  * - Cursor record tuple (mirrors DerivedCursorChartRecord):
  *     `[modelId, modelName, provider, isThirdParty (0|1), score,
  *       inputTokens|null, outputTokens|null, publishedCostUsd|null,
@@ -85,6 +89,8 @@ export interface CompactDataset {
   iv?: string;
   /** Freshness tuple; an entry is the source's observedAt or null when unavailable. */
   f: [string | null, string | null, string | null];
+  /** AA slug -> OpenRouter model id (AA dataset only). */
+  o?: Record<string, string>;
   /** Positional record tuples (AA or Cursor shape); validated on decode. */
   m: unknown[];
 }
@@ -129,6 +135,7 @@ export function encodeAaDataset(
       dataset.freshness.cursorObservedAt ?? null,
     ],
     ...(dataset.intelligenceIndexVersion ? { iv: dataset.intelligenceIndexVersion } : {}),
+    o: Object.fromEntries(dataset.records.flatMap((r) => (r.openRouterId ? [[r.slug, r.openRouterId]] : []))),
     m: dataset.records.map(
       (r): CompactAaRecord => [
         r.slug,
@@ -281,6 +288,7 @@ export function decodeBundle(raw: unknown): DecodedBundle {
       throw new TypeError("Invalid AA Intelligence Index version");
     }
     if (!Array.isArray(m)) throw new TypeError("Invalid aa records array");
+    const openRouterIds = new Map(Object.entries((dataset as { o?: Record<string, string> }).o ?? {}));
     const records = m.map((row) => {
       if (!Array.isArray(row) || row.length !== 9) {
         throw new TypeError(`Invalid compact AA record: ${JSON.stringify(row)}`);
@@ -313,6 +321,7 @@ export function decodeBundle(raw: unknown): DecodedBundle {
           cacheHitPrice: listed[2],
         },
         evaluations: knownEvaluations(evaluations),
+        ...(openRouterIds.has(slug) ? { openRouterId: openRouterIds.get(slug) } : {}),
       });
     });
     return { freshness: decodeFreshness(asOf, f), records, ...(typeof iv === "string" ? { intelligenceIndexVersion: iv } : {}) };

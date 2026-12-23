@@ -44,44 +44,12 @@ describe("aa fixtures and decode path", () => {
 describe("aaAdapter.computePoint", () => {
   const controls = { scoreSource: "aa", pricingMode: "cheapest", cacheHitRate: 0.9 };
 
-  it("links confirmed model identities and omits unknown identities", () => {
-    expect(openRouterUrlForAaModel(AA_RECORD_PLOTTABLE_CHEAPEST)).toBe(
-      "https://openrouter.ai/anthropic/claude-opus-5",
+  it("links the OpenRouter model that priced the record and omits unverified ones", () => {
+    const unlinked = { ...AA_RECORD_PLOTTABLE_CHEAPEST, openRouterId: undefined };
+    expect(openRouterUrlForAaModel({ ...unlinked, openRouterId: "deepseek/deepseek-v4.1-flash-1214" })).toBe(
+      "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
     );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "unmapped-model" })).toBeUndefined();
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "gpt-5-6-sol-medium" })).toBe(
-      "https://openrouter.ai/openai/gpt-5.6-sol",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "grok-4-6" })).toBe(
-      "https://openrouter.ai/x-ai/grok-4.6",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "grok-4-6-medium" })).toBe(
-      "https://openrouter.ai/x-ai/grok-4.6",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "glm-5-3-flash" })).toBe(
-      "https://openrouter.ai/z-ai/glm-5.3-flash",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "qwen3-8-flash-next" })).toBe(
-      "https://openrouter.ai/qwen/qwen3.8-flash",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "deepseek-v4-flash-0420" })).toBe(
-      "https://openrouter.ai/deepseek/deepseek-v4-flash",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "deepseek-v4-flash" })).toBe(
-      "https://openrouter.ai/deepseek/deepseek-v4-flash-0731",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "deepseek-v4-1-flash" })).toBe(
-      "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "deepseek-v4-pro-0424" })).toBe(
-      "https://openrouter.ai/deepseek/deepseek-v4-pro",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "hy3" })).toBe(
-      "https://openrouter.ai/tencent/hy3",
-    );
-    expect(openRouterUrlForAaModel({ ...AA_RECORD_PLOTTABLE_CHEAPEST, slug: "minimax-m3" })).toBe(
-      "https://openrouter.ai/minimax/minimax-m3",
-    );
+    expect(openRouterUrlForAaModel(unlinked)).toBeUndefined();
   });
 
   it("plots Intelligence Index against cheapest-provider workload cost", () => {

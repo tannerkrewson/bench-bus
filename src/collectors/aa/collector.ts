@@ -18,6 +18,7 @@ import {
   parseFlightRows,
   type RawAaModel,
 } from "./flight";
+import { isNonReasoningModel, modelGroupKey } from "../../charts/modelMetadata";
 import { buildAaCollection, type AaCollectionResult } from "./normalize";
 
 /**
@@ -26,6 +27,7 @@ import { buildAaCollection, type AaCollectionResult } from "./normalize";
  * around its own model (checked 2026-11-17), so one page can never cover the
  * set. These pages, one or more per vendor, together cover the current V5
  * families and their effort variants; overlaps are merged by identity.
+ * Families released later are picked up by `undiscoveredFamilyPages`.
  */
 export const AA_SOURCE_PAGE_SLUGS = [
   "deepseek-v4-flash",
@@ -181,6 +183,33 @@ export function collectFromHtml(
   return collectFromPages([{ startUrl, html }], observedAt);
 }
 
+/** Most extra family pages read in one run. */
+const MAX_FAMILY_PAGES = 40;
+
+/**
+ * One page slug for every reasoning model family that was seen on the fetched
+ * pages but has no page of its own among them. AA shows only one effort of a
+ * new release on other models' pages, so its remaining efforts are found only
+ * on its own page.
+ */
+export function undiscoveredFamilyPages(
+  records: readonly { slug: string; name: string }[],
+  fetchedSlugs: readonly string[],
+): string[] {
+  const fetched = new Set(fetchedSlugs);
+  const pageByFamily = new Map<string, string>();
+  const covered = new Set<string>();
+  for (const { slug, name } of records) {
+    if (isNonReasoningModel(name, slug)) continue;
+    const family = modelGroupKey(name, slug);
+    if (fetched.has(slug)) covered.add(family);
+    // The family's shortest slug is its main page.
+    const current = pageByFamily.get(family);
+    if (current === undefined || slug.length < current.length) pageByFamily.set(family, slug);
+  }
+  return [...pageByFamily].filter(([family]) => !covered.has(family)).map(([, slug]) => slug).sort();
+}
+
 /** Collect a full AA snapshot payload from the live site. */
 export async function collectAa(options: CollectAaOptions = {}): Promise<CollectAaResult> {
   const doFetch = options.fetchImpl ?? fetch;
@@ -188,7 +217,7 @@ export async function collectAa(options: CollectAaOptions = {}): Promise<Collect
     ? [options.startUrl]
     : [...new Set(options.slugs ?? AA_SOURCE_PAGE_SLUGS)].map(aaModelPageUrl);
   const pages: AaPage[] = [];
-  for (const startUrl of startUrls) {
+  const readPage = async (startUrl: string): Promise<void> => {
     const response = await doFetch(startUrl, {
       headers: {
         "User-Agent":
@@ -202,6 +231,19 @@ export async function collectAa(options: CollectAaOptions = {}): Promise<Collect
       throw new Error(`Fetching ${startUrl} failed: HTTP ${response.status}`);
     }
     pages.push({ startUrl, html: await response.text() });
+  };
+  for (const startUrl of startUrls) await readPage(startUrl);
+  const collected = collectFromPages(pages, options.observedAt);
+  if (options.startUrl || options.slugs) return collected;
+
+  // Extra pages only add efforts, so one that fails must not lose the rest.
+  const extra = undiscoveredFamilyPages(collected.payload.records, AA_SOURCE_PAGE_SLUGS).slice(0, MAX_FAMILY_PAGES);
+  for (const slug of extra) {
+    try {
+      await readPage(aaModelPageUrl(slug));
+    } catch (error) {
+      console.warn(`[aa-collector] skipped extra page ${slug}: ${String(error)}`);
+    }
   }
   return collectFromPages(pages, options.observedAt);
 }
