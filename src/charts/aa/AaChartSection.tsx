@@ -17,7 +17,7 @@ import { timeVaryingDiscountNote } from "../../content/discountNotes";
 import ChartControlPanel from "../../components/ChartControlPanel";
 import ModelList from "../../components/ModelList";
 import { nearbyModelColor, nearbyModelColorSlots } from "../nearbyModelColors";
-import type { DerivedAaChartRecord } from "../../schemas";
+import { availableAaEvaluations, type DerivedAaChartRecord } from "../../schemas";
 import {
   AA_SCORE_SOURCE_CONTROL,
   AA_SCORE_SOURCE_CONTROL_ID,
@@ -303,6 +303,13 @@ export default function AaChartSection(props: AaChartSectionProps) {
     setControls((prev) => ({ ...prev, [id]: value }));
   };
   const scoreSourceId = `chart-${aaAdapter.benchmarkId}-control-${AA_SCORE_SOURCE_CONTROL_ID}`;
+  /** Benchmarks this view has scores for, plus the selected one (it may come from a shared link). */
+  const scoreSourceOptions = createMemo(() => {
+    const available = new Set<string>(availableAaEvaluations(props.records()).map((evaluation) => evaluation.id));
+    const selected = controls()[AA_SCORE_SOURCE_CONTROL_ID];
+    return AA_SCORE_SOURCE_CONTROL.options.filter((option) =>
+      option.value === AA_SCORE_SOURCE_CONTROL.default || option.value === selected || available.has(option.value));
+  });
   const unscoredLabel = () => (selectedAaEvaluation(controls()) ? "no score" : undefined);
   const unscoredDescription = () => {
     const evaluation = selectedAaEvaluation(controls());
@@ -352,8 +359,15 @@ export default function AaChartSection(props: AaChartSectionProps) {
                 value={String(controls()[AA_SCORE_SOURCE_CONTROL_ID] ?? AA_SCORE_SOURCE_CONTROL.default)}
                 onChange={(event) => setControl(AA_SCORE_SOURCE_CONTROL_ID, event.currentTarget.value)}
               >
-                <For each={AA_SCORE_SOURCE_CONTROL.options}>
-                  {(option) => <option value={option.value}>{option.label}</option>}
+                <For each={scoreSourceOptions()}>
+                  {(option) => (
+                    <option
+                      value={option.value}
+                      selected={option.value === (controls()[AA_SCORE_SOURCE_CONTROL_ID] ?? AA_SCORE_SOURCE_CONTROL.default)}
+                    >
+                      {option.label}
+                    </option>
+                  )}
                 </For>
               </select>
             </label>

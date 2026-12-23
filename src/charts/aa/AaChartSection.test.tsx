@@ -6,7 +6,6 @@ import AaChartSection from "./AaChartSection";
 import { AA_FIXTURE_RECORDS, AA_RECORD_PLOTTABLE_CHEAPEST, AA_RECORD_UNPLOTTABLE } from "./fixtures";
 import { chartStateFromParams, chartStateToParams } from "../urlState";
 import { aaAdapter } from "./adapter";
-import { AA_EVALUATIONS } from "../../schemas";
 import {
   AA_DEFAULT_AUTO_RELEASE_FAMILY_POLICIES,
   AA_DEFAULT_COST_MODE,
@@ -55,7 +54,9 @@ describe("AaChartSection", () => {
     expect(container.querySelectorAll("#chart-aa-control-scoreSource")).toHaveLength(1);
     expect([...scoreSource.options].map((option) => option.textContent)).toEqual([
       "Intelligence Index",
-      ...AA_EVALUATIONS.map((evaluation) => evaluation.label),
+      // Only benchmarks the records have scores for are offered.
+      "FrontierCode-AA 2.0",
+      "AA-Omniscience",
     ]);
     expect(scoreSource.value).toBe("intelligenceIndex");
     // 3 plotted + 1 unplottable (no providers) in the default mode.
@@ -101,6 +102,26 @@ describe("AaChartSection", () => {
       "FrontierCode-AA 2.0 score (%)",
     );
     dispose();
+  });
+
+  it("offers a replaced benchmark only when selected or when its replacement has no scores", () => {
+    const labels = (evaluations: Record<string, number>, scoreSource?: string) => {
+      const { container, dispose } = mount(() => (
+        <AaChartSection
+          records={() => [{ ...AA_RECORD_PLOTTABLE_CHEAPEST, evaluations }]}
+          {...(scoreSource ? { initialState: { controls: { scoreSource } } } : {})}
+        />
+      ));
+      const select = container.querySelector<HTMLSelectElement>("[data-testid='aa-benchmark-select']")!;
+      const result = { options: [...select.options].map((option) => option.textContent), value: select.value };
+      dispose();
+      return result;
+    };
+    expect(labels({ terminalBench40: 0.5 }).options).toEqual(["Intelligence Index", "Terminal-Bench 4.0"]);
+    expect(labels({ terminalBench40: 0.5, terminalBench41: 0.6 }).options).toEqual(["Intelligence Index", "Terminal-Bench 4.1"]);
+    expect(labels({ terminalBench40: 0.5, terminalBench41: 0.6 }, "terminalBench40")).toEqual({
+      options: ["Intelligence Index", "Terminal-Bench 4.0", "Terminal-Bench 4.1"], value: "terminalBench40",
+    });
   });
 
   it("explains an empty evaluation view from snapshots without evaluation scores", () => {

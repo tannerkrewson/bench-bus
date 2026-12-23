@@ -83,12 +83,16 @@ export function normalizeModel(raw: RawAaModel): ArtificialAnalysisModel | null 
  * Collect the published evaluation scores in AA_EVALUATIONS order. A missing
  * or null score is simply absent: AA has not run that evaluation for the
  * model, which never makes the record incomplete. A present non-number is
- * passed through so schema validation fails closed on a format change.
+ * passed through so schema validation fails closed on a format change. Field
+ * names match in any letter case because AA has changed it before.
  */
 function evaluationScores(raw: RawAaModel): AaEvaluationScores | undefined {
   const scores: Record<string, unknown> = {};
+  const byLowerCase = new Map(Object.entries(raw)
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(([key, value]) => [key.toLowerCase(), value]));
   for (const id of AA_EVALUATION_IDS) {
-    const value = raw[id];
+    const value = raw[id] ?? byLowerCase.get(id.toLowerCase());
     if (value !== undefined && value !== null) scores[id] = value;
   }
   return Object.keys(scores).length > 0 ? (scores as AaEvaluationScores) : undefined;

@@ -1,3 +1,4 @@
+import { missingAaEvaluations } from "../../schemas/aaEvaluations";
 import { describe, expect, it } from "vitest";
 import {
   AA_SOURCE_PAGE_SLUGS,
@@ -224,6 +225,19 @@ describe("buildAaCollection", () => {
       omniscience: -12.5,
     });
     expect(buildAaCollection([realGlm53FlashRawModel]).records[0]).not.toHaveProperty("evaluations");
+  });
+
+  it("reads evaluation fields after AA changes their letter case", () => {
+    const { records } = buildAaCollection([{
+      ...realGlm53FlashRawModel, frontiercode20: 0.5, automationbenchPartialScore: 0.9, terminalBench40: null, terminalBench41: 0.7,
+    }]);
+    expect(records[0]!.evaluations).toEqual({
+      frontierCode20: 0.5, terminalBench41: 0.7, automationBenchPartialScore: 0.9,
+    });
+    const missing = missingAaEvaluations(records).map((evaluation) => evaluation.id);
+    expect(missing).toContain("hleDiamond");
+    expect(missing).not.toContain("frontierCode20");
+    expect(missing).not.toContain("terminalBench40");
   });
 
   it("fails closed when an evaluation score is not a number", () => {

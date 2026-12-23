@@ -15,6 +15,7 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { missingAaEvaluations } from "../../schemas/aaEvaluations";
 import { collectAa } from "./collector";
 
 async function main(): Promise<void> {
@@ -68,6 +69,12 @@ async function main(): Promise<void> {
       `frontier=${result.frontier.map((model) => model.slug).join(",")}\n` +
       `[aa-collector] observedAt=${result.payload.observedAt}\n`,
   );
+  // "::warning::" shows up as an annotation on the GitHub Actions run.
+  for (const evaluation of missingAaEvaluations(records)) {
+    process.stderr.write(
+      `::warning::no AA model has a ${evaluation.label} score (${evaluation.id}); AA may have renamed or retired it\n`,
+    );
+  }
 }
 
 main().catch((error: unknown) => {
